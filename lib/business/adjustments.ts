@@ -22,6 +22,7 @@ type AdjustmentRow = {
   登録者: string;
   登録日時: string;
   元の月?: string;
+  元申請ID?: string;
 };
 
 export type Adjustment = {
@@ -35,6 +36,8 @@ export type Adjustment = {
   at: string;
   /** 本来はいつの分か（翌月に回した場合など）。空なら対象月と同じ */
   originMonth: string;
+  /** イレギュラー申請から登録した場合の、その申請のID */
+  sourceId: string;
 };
 
 /** 調整を全部読む。「調整」タブがまだない環境でも集計が止まらないよう、読めないときは空にする */
@@ -53,6 +56,7 @@ export async function listAdjustments(): Promise<Adjustment[]> {
         by: r.登録者,
         at: r.登録日時,
         originMonth: r.元の月 ?? "",
+        sourceId: r.元申請ID ?? "",
       }));
   } catch (err) {
     console.warn("調整タブを読めませんでした（タブが未作成の可能性）", err);
@@ -67,6 +71,7 @@ export type NewAdjustment = {
   amount: number;
   reason: string;
   originMonth: string;
+  sourceId: string;
 };
 
 export function validateAdjustment(input: NewAdjustment): string | null {
@@ -92,6 +97,7 @@ export async function addAdjustment(input: NewAdjustment, by: string): Promise<s
     登録者: by,
     登録日時: new Date().toISOString(),
     元の月: input.originMonth === input.month ? "" : input.originMonth,
+    元申請ID: input.sourceId,
   });
   return id;
 }

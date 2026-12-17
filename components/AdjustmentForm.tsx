@@ -7,6 +7,18 @@ import type { MonthOption } from "@/lib/months";
 
 const CATEGORIES = ["通勤", "外出", "熱中症アラート", "その他"];
 
+/** イレギュラー申請から移したときの初期値 */
+export type AdjustmentPrefill = {
+  sourceId: string;
+  employeeNo: string;
+  originMonth: string;
+  category: string;
+  amount: number;
+  reason: string;
+  /** フォームの上に出す「何から移したか」の説明 */
+  label: string;
+};
+
 const monthLabel = (m: string) => `${m.slice(0, 4)}年${Number(m.slice(5, 7))}月`;
 
 /**
@@ -18,20 +30,27 @@ export function AdjustmentForm({
   monthOptions,
   defaultMonth,
   defaultEmployee,
+  prefill = null,
+  onClearPrefill,
+  onRegistered,
 }: {
   employees: { no: string; name: string; retired: boolean }[];
   monthOptions: MonthOption[];
   defaultMonth: string;
   defaultEmployee: string;
+  prefill?: AdjustmentPrefill | null;
+  onClearPrefill?: () => void;
+  /** 登録できたときに呼ぶ（親がメッセージを出し、移した値を消すため） */
+  onRegistered?: (message: string) => void;
 }) {
   const router = useRouter();
-  const [employeeNo, setEmployeeNo] = useState(defaultEmployee);
+  const [employeeNo, setEmployeeNo] = useState(prefill?.employeeNo ?? defaultEmployee);
   const [month, setMonth] = useState(defaultMonth);
-  const [category, setCategory] = useState(CATEGORIES[0]);
-  const [originMonth, setOriginMonth] = useState("");
+  const [category, setCategory] = useState(prefill?.category ?? CATEGORIES[0]);
+  const [originMonth, setOriginMonth] = useState(prefill?.originMonth ?? "");
   const [sign, setSign] = useState<"plus" | "minus">("plus");
-  const [amount, setAmount] = useState("");
-  const [reason, setReason] = useState("");
+  const [amount, setAmount] = useState(prefill ? String(Math.abs(prefill.amount)) : "");
+  const [reason, setReason] = useState(prefill?.reason ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -52,17 +71,30 @@ export function AdjustmentForm({
       const res = await fetch("/api/admin/adjustments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ employeeNo, month, category, amount: signedAmount, reason, originMonth }),
+        body: JSON.stringify({
+          employeeNo,
+          month,
+          category,
+          amount: signedAmount,
+          reason,
+          originMonth,
+          sourceId: prefill?.sourceId ?? "",
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
         setError(data.error ?? "登録に失敗しました");
         return;
       }
-      setDone(`${name}さんの特殊申請（${label}）を登録しました`);
+      const message = `${name}さんの特殊申請（${label}）を${monthLabel(month)}の集計に登録しました`;
+      router.refresh();
+      if (onRegistered) {
+        onRegistered(message);
+        return;
+      }
+      setDone(message);
       setAmount("");
       setReason("");
-      router.refresh();
     } catch {
       setError("登録に失敗しました。時間をおいて再度お試しください。");
     } finally {
@@ -74,6 +106,18 @@ export function AdjustmentForm({
     <>
       {error && <Banner variant="danger">{error}</Banner>}
       {done && <Banner variant="ok">{done}</Banner>}
+      {prefill && (
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[6px] bg-[var(--surface-2)] px-3 py-2 text-[12.5px] text-[var(--ink-muted)]">
+          <span className="flex-1">
+            {prefill.label} から移しました。対象月（どの月の集計に入れるか）を確かめて登録してください。
+          </span>
+          {onClearPrefill && (
+            <button type="button" className="font-semibold underline" onClick={onClearPrefill}>
+              移すのをやめる
+            </button>
+          )}
+        </div>
+      )}
       <FieldRow>
         <Field label="社員">
           <Select value={employeeNo} onChange={(e) => setEmployeeNo(e.target.value)}>

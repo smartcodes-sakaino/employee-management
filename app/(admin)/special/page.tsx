@@ -4,7 +4,9 @@ import { loadHistory } from "@/lib/business/history";
 import { buildMonthOptions, formatMonthLabel } from "@/lib/months";
 import { PageHeader } from "@/components/PageHeader";
 import { LogsClient } from "@/components/LogsClient";
-import { AdjustmentForm } from "@/components/AdjustmentForm";
+import { SpecialClient, type IrregularItem } from "@/components/SpecialClient";
+import { listAdjustments } from "@/lib/business/adjustments";
+import { getCancelledIds } from "@/lib/business/cancellations";
 import { Card, PrimaryButton, Select } from "@/components/ui";
 
 /**
@@ -21,11 +23,32 @@ export default async function SpecialPage({
   const month = /^\d{4}-\d{2}$/.test(params.month ?? "") ? params.month! : await getCurrentMonth();
   const employee = params.employee ?? "";
 
-  const [entries, employees] = await Promise.all([
+  const [entries, employees, irregularEntries, adjustments, cancelledIds] = await Promise.all([
     loadHistory({ month, employeeNo: employee || undefined, kind: "adjust" }),
     listEmployees(),
+    loadHistory({ kind: "irregular" }),
+    listAdjustments(),
+    getCancelledIds(),
   ]);
   const employeeNames = Object.fromEntries(employees.map((e) => [e.社員番号, e.氏名]));
+  // 社員から届いたイレギュラー申請（取り消したものは除く）。特殊申請に登録済みかどうかを元申請IDで見る
+  const liveAdjustments = adjustments.filter((a) => a.sourceId && !cancelledIds.has(a.id));
+  const irregulars: IrregularItem[] = irregularEntries
+    .filter((e) => !e.cancelled)
+    .map((e) => {
+      const linked = liveAdjustments.find((a) => a.sourceId === e.id);
+      return {
+        id: e.id,
+        employeeNo: e.employeeNo,
+        name: employeeNames[e.employeeNo] ?? "（社員番号なし）",
+        month: e.month,
+        amount: e.amount ?? 0,
+        summary: e.summary,
+        note: e.details.find((d) => d.label === "備考")?.value ?? "",
+        submittedAt: e.submittedAt,
+        handled: linked ? { month: linked.month, amount: linked.amount } : null,
+      };
+    });
   const monthOptions = buildMonthOptions({ monthsBack: 24, monthsAhead: 2, include: [month] });
 
   return (
@@ -33,19 +56,15 @@ export default async function SpecialPage({
       <PageHeader
         eyebrow="SPECIAL"
         title="管理部特殊申請"
-        subtitle="翌月に回して支給する分や、払いすぎを翌月で減額する分（マイナス）など、社員の申請では表せない金額を管理部が入れます。"
+        subtitle="社員から届いたイレギュラー申請を確かめて集計に入れるほか、払いすぎを翌月で減額する分（マイナス）など、通常の申請では表せない金額を管理部が責任を持って登録します。"
       />
-      <Card
-        title="特殊申請を登録する"
-        hint="対象月には「どの月の集計・支給に入れるか」を選びます。本来の月が違う場合は「元の月」も選ぶと、本人のマイページに「○月分」と出ます。登録した分は、対象月の集計ダッシュボードの「特殊申請」列と、CSV出力・本人のマイページに出ます。"
-      >
-        <AdjustmentForm
-          employees={employees.map((e) => ({ no: e.社員番号, name: e.氏名, retired: Boolean(e.退職日) }))}
-          monthOptions={monthOptions}
-          defaultMonth={month}
-          defaultEmployee={employee}
-        />
-      </Card>
+      <SpecialClient
+        irregulars={irregulars}
+        employees={employees.map((e) => ({ no: e.社員番号, name: e.氏名, retired: Boolean(e.退職日) }))}
+        monthOptions={monthOptions}
+        defaultMonth={month}
+        defaultEmployee={employee}
+      />
       <Card
         title={`${formatMonthLabel(month)}の特殊申請（${entries.length}件）`}
         hint="間違えて登録したものは、開いて「取り消す」を押すと集計から外れます（記録は残り、戻すこともできます）。"
