@@ -158,7 +158,9 @@ export async function appendRow(
 
 /**
  * 指定した行(1-indexed。ヘッダー行=1行目を含む)を部分更新する。
- * patchに含まれない列は既存の値を維持する。
+ * patchに含まれる列のセルだけを書き込み、それ以外のセルには触らない。
+ * (以前は行全体を読み直して書き戻していたため、"0012" のような文字の番号が数値12に
+ *  変わってしまうことがあった。2026-12-17 修正)
  */
 export async function updateRow(
   sheetName: string,
@@ -168,20 +170,15 @@ export async function updateRow(
   const spreadsheetId = assertSpreadsheetId();
   const sheets = getSheets();
   const header = await getHeader(sheetName);
-  const existing = await sheets.spreadsheets.values.get({
-    spreadsheetId,
-    range: `${sheetName}!${rowNumber}:${rowNumber}`,
+  const data = Object.entries(patch).flatMap(([key, value]) => {
+    const col = header.indexOf(key);
+    if (col === -1) return [];
+    return [{ range: `${sheetName}!${columnLetter(col)}${rowNumber}`, values: [[formatCell(value)]] }];
   });
-  const currentRow = existing.data.values?.[0] ?? [];
-  const merged = header.map((key, i) =>
-    key in patch ? formatCell(patch[key]) : currentRow[i] ?? ""
-  );
-  const lastCol = columnLetter(header.length - 1);
-  await sheets.spreadsheets.values.update({
+  if (data.length === 0) return;
+  await sheets.spreadsheets.values.batchUpdate({
     spreadsheetId,
-    range: `${sheetName}!A${rowNumber}:${lastCol}${rowNumber}`,
-    valueInputOption: "USER_ENTERED",
-    requestBody: { values: [merged] },
+    requestBody: { valueInputOption: "USER_ENTERED", data },
   });
 }
 
