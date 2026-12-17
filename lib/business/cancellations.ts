@@ -7,7 +7,7 @@ import { appendRow, findRowNumberByMatch, getRows, deleteRow } from "@/lib/googl
  */
 const SHEET = "取り消し記録";
 
-export type CancelKind = "commute" | "trip" | "heat";
+export type CancelKind = "commute" | "trip" | "heat" | "adjust";
 
 type CancellationRow = {
   種別: string;
@@ -50,7 +50,7 @@ export async function listCancellations(): Promise<Cancellation[]> {
     const rows = await getRows<CancellationRow>(SHEET);
     return rows.filter((r) => r.対象ID).map(toCancellation);
   } catch (err) {
-    console.error("取り消し記録を読めませんでした（タブが未作成の可能性）", err);
+    console.warn("取り消し記録を読めませんでした（タブが未作成の可能性）", err);
     return [];
   }
 }

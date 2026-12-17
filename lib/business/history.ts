@@ -1,18 +1,20 @@
 import { getRows } from "@/lib/google/sheets";
 import { listCancellations, type CancelKind, type Cancellation } from "@/lib/business/cancellations";
+import { listAdjustments } from "@/lib/business/adjustments";
 
 /**
  * 申請の履歴を、種類（通勤・イレギュラー・外出・熱中症）をそろえた形で読み出す。
  * 社員のマイページと、管理者の申請ログの両方で使う。シートは1回ずつだけ読む。
  */
 
-export type HistoryKind = "commute" | "irregular" | "trip" | "heat";
+export type HistoryKind = "commute" | "irregular" | "trip" | "heat" | "adjust";
 
 export const HISTORY_KIND_LABEL: Record<HistoryKind, string> = {
   commute: "通勤",
-  irregular: "イレギュラー",
+  irregular: "イレギュラー申請",
   trip: "外出",
   heat: "熱中症アラート",
+  adjust: "調整（管理部）",
 };
 
 export type HistoryEntry = {
@@ -79,13 +81,14 @@ function matchesFilter(e: { employeeNo: string; month: string; kind: HistoryKind
 }
 
 export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]> {
-  const [commuteApps, commuteDates, tripEntries, heatApps, heatDates, cancellations] = await Promise.all([
+  const [commuteApps, commuteDates, tripEntries, heatApps, heatDates, cancellations, adjustments] = await Promise.all([
     getRows<CommuteAppRow>("通勤交通費申請"),
     getRows<CommuteDateRow>("通勤交通費申請_出勤日"),
     getRows<TripEntryRow>("外出交通費申請明細"),
     getRows<HeatAppRow>("熱中症アラート申請"),
     getRows<HeatDateRow>("熱中症アラート申請_利用日"),
     listCancellations(),
+    listAdjustments(),
   ]);
   const cancelledById = new Map(cancellations.map((c) => [c.targetId, c]));
   const cancelInfo = (id: string) => {
@@ -188,6 +191,29 @@ export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]
         { label: "備考", value: h.備考 },
       ].filter((d) => d.value),
       cancelled: cancelInfo(h.申請ID),
+    });
+  }
+
+  for (const a of adjustments) {
+    const kind: HistoryKind = "adjust";
+    if (!matchesFilter({ employeeNo: a.employeeNo, month: a.month, kind }, filter)) continue;
+    const sign = a.amount < 0 ? "−" : "＋";
+    entries.push({
+      kind,
+      cancelKind: "adjust",
+      id: a.id,
+      employeeNo: a.employeeNo,
+      month: a.month,
+      submittedAt: a.at,
+      summary: `${a.category}の調整 ${sign}${yen(Math.abs(a.amount))}（${a.reason}）`,
+      amount: a.amount,
+      details: [
+        { label: "区分", value: a.category },
+        { label: "金額", value: `${a.amount < 0 ? "−" : ""}${yen(Math.abs(a.amount))}` },
+        { label: "理由", value: a.reason },
+        { label: "登録者", value: a.by },
+      ].filter((d) => d.value),
+      cancelled: cancelInfo(a.id),
     });
   }
 

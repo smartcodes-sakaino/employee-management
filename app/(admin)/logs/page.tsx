@@ -4,6 +4,7 @@ import { loadHistory, HISTORY_KIND_LABEL, type HistoryKind } from "@/lib/busines
 import { buildMonthOptions } from "@/lib/months";
 import { PageHeader } from "@/components/PageHeader";
 import { LogsClient } from "@/components/LogsClient";
+import { AdjustmentForm } from "@/components/AdjustmentForm";
 import { Card, PrimaryButton, Select } from "@/components/ui";
 
 const KINDS = Object.keys(HISTORY_KIND_LABEL) as HistoryKind[];
@@ -74,7 +75,18 @@ export default async function LogsPage({
           <PrimaryButton type="submit">絞り込む</PrimaryButton>
         </form>
       </Card>
-      <Card title={`申請の一覧（${entries.length}件）`}>
+      <Card
+        title="調整（イレギュラー）を登録する"
+        hint="払いすぎ・払い漏れなど、申請では表せない金額を入れます。登録した調整は、その月の集計ダッシュボードの「調整」列と、本人のマイページに出ます。間違えたら下の一覧から取り消せます。"
+      >
+        <AdjustmentForm
+          employees={employees.map((e) => ({ no: e.社員番号, name: e.氏名, retired: Boolean(e.退職日) }))}
+          monthOptions={monthOptions}
+          defaultMonth={month}
+          defaultEmployee={employee}
+        />
+      </Card>
+      <Card title={`申請・調整の一覧（${entries.length}件）`}>
         <LogsClient entries={entries} employeeNames={employeeNames} />
       </Card>
     </>

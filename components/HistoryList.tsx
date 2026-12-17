@@ -6,16 +6,18 @@ import { formatMonthLabel } from "@/lib/months";
 
 const KIND_LABEL: Record<HistoryEntry["kind"], string> = {
   commute: "通勤",
-  irregular: "イレギュラー",
+  irregular: "イレギュラー申請",
   trip: "外出",
   heat: "熱中症アラート",
+  adjust: "調整（管理部）",
 };
 
-const KIND_VARIANT: Record<HistoryEntry["kind"], "info" | "ok" | "warn" | "neutral"> = {
+const KIND_VARIANT: Record<HistoryEntry["kind"], "info" | "ok" | "warn" | "neutral" | "danger"> = {
   commute: "info",
   irregular: "warn",
   trip: "ok",
   heat: "neutral",
+  adjust: "danger",
 };
 
 function formatDateTime(iso: string): string {

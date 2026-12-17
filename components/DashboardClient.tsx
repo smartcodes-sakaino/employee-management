@@ -27,6 +27,7 @@ const COLUMNS: { key: keyof EmployeeAggregation; label: string; copy: boolean }[
   { key: "commute", label: "通勤交通費", copy: true },
   { key: "trip", label: "外出交通費", copy: true },
   { key: "heat", label: "熱中症アラート", copy: true },
+  { key: "adjust", label: "調整", copy: true },
   { key: "status", label: "状態", copy: false },
   { key: "specialNote", label: "特記事項", copy: true },
 ];
@@ -85,8 +86,16 @@ export function DashboardClient({
   }
 
   function buildExportTSV(): string {
-    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "特記事項"];
-    const body = rows.map((r) => [r.no, r.name, rawValue(r, "commute"), rawValue(r, "trip"), rawValue(r, "heat"), r.specialNote]);
+    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "調整", "特記事項"];
+    const body = rows.map((r) => [
+      r.no,
+      r.name,
+      rawValue(r, "commute"),
+      rawValue(r, "trip"),
+      rawValue(r, "heat"),
+      rawValue(r, "adjust"),
+      r.specialNote,
+    ]);
     return [header, ...body].map((r) => r.join("\t")).join("\n");
   }
 
@@ -221,6 +230,13 @@ export function DashboardClient({
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.heat)}</td>
+                    <td
+                      className={`px-2.5 py-2.5 text-right tabular-nums ${
+                        r.adjust !== null && r.adjust < 0 ? "text-[var(--danger-ink)]" : ""
+                      }`}
+                    >
+                      {fmt(r.adjust)}
+                    </td>
                     <td className="px-2.5 py-2.5">
                       <Chip variant={meta.variant}>{meta.label}</Chip>
                     </td>

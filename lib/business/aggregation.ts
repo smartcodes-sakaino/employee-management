@@ -1,6 +1,7 @@
 import { getRows } from "@/lib/google/sheets";
 import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holidays";
 import { getCancelledIds } from "@/lib/business/cancellations";
+import { listAdjustments } from "@/lib/business/adjustments";
 
 type EmployeeRow = {
   社員番号: string;
@@ -51,6 +52,8 @@ export type EmployeeAggregation = {
   commute: number | null;
   trip: number | null;
   heat: number | null;
+  /** 管理部が入れた調整（イレギュラー）の合計。マイナスもある */
+  adjust: number | null;
   status: EmployeeStatus;
   specialNote: string;
 };
@@ -71,6 +74,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     aggRows,
     publicHolidays,
     cancelledIds,
+    allAdjustments,
   ] = await Promise.all([
     getRows<EmployeeRow>("社員マスタ"),
     getRows<CommuteAppRow>("通勤交通費申請"),
@@ -82,12 +86,14 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     getRows<AggregationRow>("集計結果"),
     fetchJapanesePublicHolidays(),
     getCancelledIds(),
+    listAdjustments(),
   ]);
 
   // 管理部が取り消した申請・明細は集計に入れない
   const commuteApps = allCommuteApps.filter((a) => !cancelledIds.has(a.申請ID));
   const tripEntries = allTripEntries.filter((e) => !cancelledIds.has(e.明細ID));
   const heatApps = allHeatApps.filter((a) => !cancelledIds.has(a.申請ID));
+  const adjustments = allAdjustments.filter((a) => a.month === month && !cancelledIds.has(a.id));
 
   // 休日判定は「土日 + 日本の祝日 + 会社指定休日」で統一する
   const nonWorkingDates = new Set([...holidayRows.map((h) => h.日付), ...publicHolidays]);
@@ -98,6 +104,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     ...commuteApps.filter((a) => a.対象月 === month).map((a) => a.社員番号),
     ...tripEntries.filter((e) => e.対象月 === month).map((e) => e.社員番号),
     ...heatApps.filter((a) => a.対象月 === month).map((a) => a.社員番号),
+    ...adjustments.map((a) => a.employeeNo),
   ]);
   const targets = employees.filter((e) => !e.退職日 || appliedThisMonth.has(e.社員番号));
 
@@ -185,6 +192,9 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         status = "pending";
       else status = "ok";
 
+      const myAdjustments = adjustments.filter((a) => a.employeeNo === emp.社員番号);
+      const adjustAmount = myAdjustments.length > 0 ? myAdjustments.reduce((sum, a) => sum + a.amount, 0) : null;
+
       const specialNoteRow = aggRows.find((r) => r.社員番号 === emp.社員番号);
 
       return {
@@ -195,6 +205,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         commute: commuteAmount,
         trip: tripAmount,
         heat: heatAmount,
+        adjust: adjustAmount,
         status,
         specialNote: specialNoteRow?.特記事項 ?? "",
       };

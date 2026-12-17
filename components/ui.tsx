@@ -162,7 +162,7 @@ export function Chip({ variant, children }: { variant: BannerVariant | "neutral"
       ? "bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--line)]"
       : bannerVariantClass[variant];
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[12px] font-bold ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold ${cls}`}>
       <span className="h-[7px] w-[7px] flex-none rounded-full bg-current" />
       {children}
     </span>
