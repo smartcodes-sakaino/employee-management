@@ -15,6 +15,8 @@ export type IrregularItem = {
   summary: string;
   note: string;
   submittedAt: string;
+  /** 通勤のイレギュラーか外出のイレギュラーか */
+  type: "commute" | "trip";
   /** 特殊申請に登録済みなら、その集計月と金額 */
   handled: { month: string; amount: number } | null;
 };
@@ -58,7 +60,7 @@ export function SpecialClient({
       sourceId: item.id,
       employeeNo: item.employeeNo,
       originMonth: item.month,
-      category: "通勤",
+      category: item.type === "trip" ? "外出" : "通勤",
       amount: item.amount,
       reason: `イレギュラー申請（${monthLabel(item.month)}分）${item.note ? `：${item.note}` : ""}`,
       label: `${item.name}さんの${monthLabel(item.month)}分のイレギュラー申請（${item.summary}）`,
@@ -76,6 +78,7 @@ export function SpecialClient({
         }`}
       >
         <span className="whitespace-nowrap font-semibold text-[var(--ink)]">{monthLabel(item.month)}分</span>
+        <Chip variant={item.type === "trip" ? "ok" : "info"}>{item.type === "trip" ? "外出" : "通勤"}</Chip>
         <span className="whitespace-nowrap">
           {item.employeeNo} {item.name}
         </span>

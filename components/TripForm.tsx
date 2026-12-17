@@ -36,18 +36,30 @@ function emptyRow(): TripRow {
   };
 }
 
-export function TripForm({ month, status }: { month: string; status: AcceptanceStatus }) {
+/**
+ * 外出交通費の申請フォーム。irregular を付けると、イレギュラー申請（通常の申請に漏れた分）として使う：
+ * 見出し・受付状態・下書きを出さず、受付状態に関わらず送れる。集計には入らず、管理部が確かめて登録する。
+ */
+export function TripForm({
+  month,
+  status,
+  irregular = false,
+}: {
+  month: string;
+  status: AcceptanceStatus;
+  irregular?: boolean;
+}) {
   const [rows, setRows] = useState<TripRow[]>([emptyRow()]);
   const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState(false);
 
-  const isOpen = status === "open";
+  const isOpen = irregular || status === "open";
 
   const draft = useDraft({
     type: "trip",
-    enabled: status !== "closed",
+    enabled: !irregular && status !== "closed",
     snapshot: () => ({ rows, note }),
     restore: (d) => {
       // 行のidは画面の中だけの番号なので、読み込み直すときに振り直す
@@ -90,6 +102,7 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
             isHeatstrokeTransfer: r.isHeatstrokeTransfer === "yes",
           })),
           note,
+          irregular,
         }),
       });
       const data = await res.json();
@@ -109,13 +122,15 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
 
   return (
     <>
-      <PageHeader
-        eyebrow="BUSINESS TRIP"
-        title="外出交通費申請"
-        subtitle="複数件まとめて登録できます。バス選択時は熱中症アラートの確認が出ます。"
-      />
+      {!irregular && (
+        <PageHeader
+          eyebrow="BUSINESS TRIP"
+          title="外出交通費申請"
+          subtitle="複数件まとめて登録できます。バス選択時は熱中症アラートの確認が出ます。"
+        />
+      )}
 
-      {status !== "open" && (
+      {!irregular && status !== "open" && (
         <Banner variant={status === "before" ? "warn" : "danger"}>
           {status === "before"
             ? "現在は受付前です。管理者が受付を開始するまで送信できません(下書き保存は可能です)。"
@@ -123,13 +138,17 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
         </Banner>
       )}
       {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
-      {successMessage && <Banner variant="ok">送信しました({month}分として登録されました)</Banner>}
+      {successMessage && (
+        <Banner variant="ok">
+          {irregular ? "イレギュラー申請を送信しました(管理部が個別に確認します)" : `送信しました(${month}分として登録されました)`}
+        </Banner>
+      )}
       {draft.draftError && <Banner variant="danger">{draft.draftError}</Banner>}
       {draft.draftMessage && <Banner variant="info">{draft.draftMessage}</Banner>}
 
       <Card
-        title="外出の明細"
-        hint="1回の申請で複数件まとめて登録できます。交通機関で「バス」を選ぶと、熱中症アラート利用有無の確認が表示されます(会社規定によりバスは熱中症アラート時のみ利用可のため)。"
+        title={irregular ? "外出の明細（申請し忘れた分）" : "外出の明細"}
+        hint={`${irregular ? "通常の外出交通費の申請に漏れた外出を、日付ごとに入れてください。" : ""}1回の申請で複数件まとめて登録できます。交通機関で「バス」を選ぶと、熱中症アラート利用有無の確認が表示されます(会社規定によりバスは熱中症アラート時のみ利用可のため)。`}
       >
         <div className="flex flex-col gap-3">
           {rows.map((row, idx) => (
@@ -261,22 +280,24 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
 
       <Card title="備考欄">
         <Textarea
-          placeholder="申請内容について補足があれば入力してください"
+          placeholder={irregular ? "申請が遅れた理由などを記入してください" : "申請内容について補足があれば入力してください"}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <GhostButton
-          type="button"
-          onClick={draft.save}
-          disabled={draft.saving || status === "closed"}
-        >
-          {draft.saving ? "保存中…" : "下書き保存"}
-        </GhostButton>
+        {!irregular && (
+          <GhostButton
+            type="button"
+            onClick={draft.save}
+            disabled={draft.saving || status === "closed"}
+          >
+            {draft.saving ? "保存中…" : "下書き保存"}
+          </GhostButton>
+        )}
         <PrimaryButton type="button" onClick={handleSubmit} disabled={!isOpen || submitting}>
-          {submitting ? "送信中…" : "この内容で申請する"}
+          {submitting ? "送信中…" : irregular ? "イレギュラー申請を送信する" : "この内容で申請する"}
         </PrimaryButton>
       </div>
     </>

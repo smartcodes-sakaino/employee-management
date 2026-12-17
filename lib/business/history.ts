@@ -30,6 +30,8 @@ export type HistoryEntry = {
   amount: number | null;
   details: { label: string; value: string }[];
   cancelled: Pick<Cancellation, "reason" | "by" | "at"> | null;
+  /** イレギュラー申請のとき、通勤か外出か（管理部特殊申請の区分に使う） */
+  irregularType?: "commute" | "trip";
 };
 
 type CommuteAppRow = Record<string, string> & {
@@ -138,10 +140,47 @@ export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]
         { label: "備考", value: a.備考 },
       ].filter((d) => d.value),
       cancelled: cancelInfo(a.申請ID),
+      irregularType: kind === "irregular" ? "commute" : undefined,
+    });
+  }
+
+  // イレギュラーの外出は、1回の送信（申請ID）を1件にまとめて出す
+  const irregularTrips = new Map<string, TripEntryRow[]>();
+  for (const t of tripEntries) {
+    if (t.イレギュラー区分 !== "TRUE") continue;
+    const key = t.申請ID || t.明細ID;
+    irregularTrips.set(key, [...(irregularTrips.get(key) ?? []), t]);
+  }
+  for (const [appId, rows] of irregularTrips) {
+    const kind: HistoryKind = "irregular";
+    const sorted = [...rows].sort((x, y) => (x.日付 < y.日付 ? -1 : 1));
+    const first = sorted[0];
+    // 対象月は明細の日付の月。月をまたぐ送信は、いちばん古い月にまとめる
+    if (!matchesFilter({ employeeNo: first.社員番号, month: first.対象月, kind }, filter)) continue;
+    const amountOf = (t: TripEntryRow) => (t["片道/往復"] === "round" ? num(t.利用料金) * 2 : num(t.利用料金));
+    entries.push({
+      kind,
+      cancelKind: "trip",
+      id: appId,
+      employeeNo: first.社員番号,
+      month: first.対象月,
+      submittedAt: first.送信日時 ?? "",
+      summary: `外出 ${sorted.length}件（${sorted.map((t) => t.日付.slice(5).replace("-", "/")).join("、")}）`,
+      amount: sorted.reduce((sum, t) => sum + amountOf(t), 0),
+      details: [
+        ...sorted.map((t, i) => ({
+          label: `明細${i + 1}`,
+          value: `${t.日付} ${t.出発地}→${t.到着地}（${t.用件 || t.行先}）${t.交通機関} ${t["片道/往復"] === "round" ? "往復" : "片道"} ${yen(amountOf(t))}`,
+        })),
+        { label: "備考", value: first.備考 ?? "" },
+      ].filter((d) => d.value),
+      cancelled: cancelInfo(appId),
+      irregularType: "trip",
     });
   }
 
   for (const t of tripEntries) {
+    if (t.イレギュラー区分 === "TRUE") continue;
     const kind: HistoryKind = "trip";
     if (!matchesFilter({ employeeNo: t.社員番号, month: t.対象月, kind }, filter)) continue;
     const round = t["片道/往復"] === "round";
@@ -164,6 +203,7 @@ export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]
         { label: "片道/往復", value: round ? "往復" : "片道" },
         { label: "利用料金", value: yen(fee) },
         { label: "熱中症アラートに振替", value: yesNo(t.熱中症アラート振替) },
+        { label: "備考", value: t.備考 ?? "" },
       ].filter((d) => d.value),
       cancelled: cancelInfo(t.明細ID),
     });

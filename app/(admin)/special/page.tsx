@@ -46,6 +46,7 @@ export default async function SpecialPage({
         summary: e.summary,
         note: e.details.find((d) => d.label === "備考")?.value ?? "",
         submittedAt: e.submittedAt,
+        type: e.irregularType ?? "commute",
         handled: linked ? { month: linked.month, amount: linked.amount } : null,
       };
     });

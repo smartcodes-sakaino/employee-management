@@ -54,6 +54,10 @@ export const SHEET_SCHEMA: SheetDefinition[] = [
       "片道/往復",
       "利用料金",
       "熱中症アラート振替",
+      "申請ID",
+      "イレギュラー区分",
+      "備考",
+      "送信日時",
     ],
   },
   {

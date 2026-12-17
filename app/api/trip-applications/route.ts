@@ -38,18 +38,41 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  const body = (await req.json()) as { entries: TripEntry[]; note?: string; irregular?: boolean };
+  // イレギュラー申請：通常の申請に漏れた外出の分。受付状態に関わらず送れ、集計には入らない
+  // （管理部が管理部特殊申請の一覧から確かめて、集計する月を決めて登録する）
+  const irregular = body.irregular === true;
+
   const currentMonth = await getCurrentMonth();
-  const status = await getAcceptanceStatus("trip", currentMonth);
-  if (status !== "open") {
-    return NextResponse.json({ error: "現在は受付期間外です" }, { status: 409 });
+  if (!irregular) {
+    const status = await getAcceptanceStatus("trip", currentMonth);
+    if (status !== "open") {
+      return NextResponse.json({ error: "現在は受付期間外です" }, { status: 409 });
+    }
   }
 
-  const body = (await req.json()) as { entries: TripEntry[] };
   const entries = body.entries ?? [];
   if (entries.length === 0) {
     return NextResponse.json({ error: "明細を1件以上入力してください" }, { status: 400 });
   }
+  if (irregular) {
+    const today = new Date().toISOString().slice(0, 10);
+    for (const entry of entries) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? "")) {
+        return NextResponse.json({ error: "日付を入れてください" }, { status: 400 });
+      }
+      if (entry.date > today) {
+        return NextResponse.json({ error: "先の日付はイレギュラー申請できません" }, { status: 400 });
+      }
+      if (!(Number(entry.fee) > 0)) {
+        return NextResponse.json({ error: "利用料金を入れてください" }, { status: 400 });
+      }
+    }
+  }
 
+  // 1回の送信の明細をまとめる番号。備考と送信日時も残す（以前は備考が保存されていなかった）
+  const applicationId = randomUUID();
+  const submittedAt = new Date().toISOString();
   for (const entry of entries) {
     await appendRow("外出交通費申請明細", {
       明細ID: randomUUID(),
@@ -64,10 +87,14 @@ export async function POST(req: Request) {
       "片道/往復": entry.tripType,
       利用料金: entry.fee,
       熱中症アラート振替: entry.transportation === "バス" ? entry.isHeatstrokeTransfer : false,
+      申請ID: applicationId,
+      イレギュラー区分: irregular,
+      備考: body.note ?? "",
+      送信日時: submittedAt,
     });
   }
 
-  await clearDraftAfterSubmit(session.user.employeeNo, "trip", currentMonth);
+  if (!irregular) await clearDraftAfterSubmit(session.user.employeeNo, "trip", currentMonth);
 
   return NextResponse.json({ count: entries.length });
 }

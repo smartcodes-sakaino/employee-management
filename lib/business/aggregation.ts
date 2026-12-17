@@ -29,6 +29,7 @@ type TripEntryRow = {
   "片道/往復": string;
   利用料金: string;
   熱中症アラート振替: string;
+  イレギュラー区分?: string;
 };
 type HeatAppRow = {
   申請ID: string;
@@ -91,7 +92,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
 
   // 管理部が取り消した申請・明細は集計に入れない
   const commuteApps = allCommuteApps.filter((a) => !cancelledIds.has(a.申請ID));
-  const tripEntries = allTripEntries.filter((e) => !cancelledIds.has(e.明細ID));
+  // イレギュラーの外出は集計に入れない（管理部が特殊申請として登録した分だけが入る）
+  const tripEntries = allTripEntries.filter((e) => !cancelledIds.has(e.明細ID) && e.イレギュラー区分 !== "TRUE");
   const heatApps = allHeatApps.filter((a) => !cancelledIds.has(a.申請ID));
   const adjustments = allAdjustments.filter((a) => a.month === month && !cancelledIds.has(a.id));
 

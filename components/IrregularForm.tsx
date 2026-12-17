@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { PageHeader } from "@/components/PageHeader";
 import {
   Banner,
   Card,
@@ -115,18 +114,12 @@ export function IrregularForm() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="IRREGULAR"
-        title="イレギュラー申請"
-        subtitle="受付期間外や前月分など、例外的な申請はこちらから行います。"
-      />
-
       {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       {successMessage && <Banner variant="ok">イレギュラー申請を送信しました(管理部が個別に確認します)</Banner>}
 
       <Card
-        title="他の月の申請"
-        hint="集計が既に締め切られた前月分など、通常の受付期間外の通勤交通費を申請する場合に使用してください。通常の申請と異なり受付状態に関わらず送信できますが、管理部が内容を個別に確認します。"
+        title="通勤交通費（申請し忘れた月の分）"
+        hint="通常の通勤交通費の申請に漏れた月の分を申請します。受付状態に関わらず送信できますが、管理部が内容を確かめてから集計に入れます。"
       >
         <FieldRow>
           <Field label="対象月">
