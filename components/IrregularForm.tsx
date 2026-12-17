@@ -14,20 +14,14 @@ import {
   Textarea,
   TextInput,
 } from "@/components/ui";
+import { buildMonthOptions, monthFromToday } from "@/lib/months";
 
 type CommuteDate = { day: number; type: "round" | "one" };
 
-function monthOptions(): { value: string; label: string }[] {
-  const year = new Date().getFullYear();
-  return Array.from({ length: 12 }, (_, i) => {
-    const m = i + 1;
-    return { value: `${year}-${String(m).padStart(2, "0")}`, label: `${m}月` };
-  });
-}
-
 export function IrregularForm() {
-  const options = monthOptions();
-  const defaultMonth = options[Math.max(0, new Date().getMonth() - 1)].value;
+  // 年をまたいでも前の月を選べるよう、今日を基準に過去12か月ぶんを並べる。初期値は先月
+  const options = buildMonthOptions({ monthsBack: 12, monthsAhead: 0 });
+  const defaultMonth = monthFromToday(-1);
 
   const [month, setMonth] = useState(defaultMonth);
   const [transportation, setTransportation] = useState("電車");

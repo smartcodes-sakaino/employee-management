@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, Select } from "@/components/ui";
 import type { AcceptanceStatus, ApplicationType } from "@/lib/business/acceptance";
+import { buildMonthOptions, formatMonthLabel } from "@/lib/months";
 
 const STATES: { value: AcceptanceStatus; label: string }[] = [
   { value: "before", label: "受付前" },
@@ -16,14 +17,6 @@ const TYPE_LABEL: Record<ApplicationType, string> = {
   trip: "外出交通費申請",
   heat: "熱中症アラート申請",
 };
-
-function monthOptions(): { value: string; label: string }[] {
-  const year = new Date().getFullYear();
-  return Array.from({ length: 12 }, (_, i) => {
-    const m = i + 1;
-    return { value: `${year}-${String(m).padStart(2, "0")}`, label: `${m}月` };
-  });
-}
 
 export function AcceptanceClient({
   month: initialMonth,
@@ -56,7 +49,7 @@ export function AcceptanceClient({
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ month: newMonth }),
     });
-    showToast(`対象月を${newMonth}に変更しました`);
+    showToast(`対象月を${formatMonthLabel(newMonth)}に変更しました`);
   }
 
   async function handleStatusChange(type: ApplicationType, status: AcceptanceStatus) {
@@ -79,7 +72,7 @@ export function AcceptanceClient({
       >
         <div className="max-w-[220px]">
           <Select value={month} onChange={(e) => handleMonthChange(e.target.value)}>
-            {monthOptions().map((o) => (
+            {buildMonthOptions({ include: [month] }).map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
               </option>

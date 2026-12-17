@@ -4,11 +4,7 @@ import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Card, Chip, GhostButton, IconCopyButton, Modal, PrimaryButton, Textarea } from "@/components/ui";
 import type { EmployeeAggregation, EmployeeStatus } from "@/lib/business/aggregation";
-
-function monthLabel(month: string): string {
-  const m = Number(month.split("-")[1]);
-  return Number.isFinite(m) ? `${m}月` : month;
-}
+import { formatMonthLabel as monthLabel } from "@/lib/months";
 
 const STATUS_META: Record<EmployeeStatus, { label: string; variant: "ok" | "info" | "warn" | "danger" | "neutral" }> = {
   ok: { label: "正常", variant: "ok" },

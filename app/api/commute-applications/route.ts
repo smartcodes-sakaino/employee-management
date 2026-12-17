@@ -50,6 +50,9 @@ export async function POST(req: Request) {
   if (!month) {
     return NextResponse.json({ error: "対象月が指定されていません" }, { status: 400 });
   }
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
+    return NextResponse.json({ error: "対象月の形式が正しくありません" }, { status: 400 });
+  }
 
   if (!isIrregular) {
     const status = await getAcceptanceStatus("commute", month);
