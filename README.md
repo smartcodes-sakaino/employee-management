@@ -11,13 +11,13 @@ Google Form + スプレッドシート + GASで運用していた交通費(通�
 - Next.js (App Router, TypeScript)
 - Google Sheets(専用のシステムDBスプレッドシート。Supabase等の外部DBは使わない方針)
 - NextAuth.js (Google OAuth, tcdigital.jpドメイン制限)
-- googleapis (Google Sheets API / Google Calendar API / Google Drive API)
+- googleapis (Google Sheets API / Google Calendar API)
 - Tailwind CSS
 
 ## セットアップ手順
 
 1. `npm install`
-2. Google Cloudでサービスアカウントを作成し、Sheets API・Calendar API・Drive APIを有効化する
+2. Google Cloudでサービスアカウントを作成し、Sheets API・Calendar APIを有効化する
 3. システムDB用に空のGoogleスプレッドシートを1つ作成し、そのIDを控える
 4. 作成したスプレッドシートを、サービスアカウントのメールアドレスに「編集者」として共有する
 5. `.env.local.example` を `.env.local` にコピーし、各値を設定する

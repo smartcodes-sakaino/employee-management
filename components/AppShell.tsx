@@ -24,8 +24,6 @@ const ADMIN_NAV: NavItem[] = [
   { href: "/mail", label: "エラーメール送信" },
   { href: "/heat-settings", label: "熱中症アラート設定" },
   { href: "/acceptance", label: "受付管理" },
-  { href: "/rules", label: "ルール管理" },
-  { href: "/issue", label: "起票実行" },
   { href: "/employees", label: "社員・権限管理" },
 ];
 
