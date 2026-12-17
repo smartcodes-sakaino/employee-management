@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
-import { Card, Chip, GhostButton, IconCopyButton, Modal, PrimaryButton, Textarea } from "@/components/ui";
+import { Card, Chip, GhostButton, IconCopyButton, Modal, PrimaryButton, Select, Textarea } from "@/components/ui";
 import type { EmployeeAggregation, EmployeeStatus } from "@/lib/business/aggregation";
-import { formatMonthLabel as monthLabel } from "@/lib/months";
+import { buildMonthOptions, formatMonthLabel as monthLabel } from "@/lib/months";
 
 const STATUS_META: Record<EmployeeStatus, { label: string; variant: "ok" | "info" | "warn" | "danger" | "neutral" }> = {
   ok: { label: "正常", variant: "ok" },
@@ -33,11 +33,14 @@ const COLUMNS: { key: keyof EmployeeAggregation; label: string; copy: boolean }[
 
 export function DashboardClient({
   month,
+  currentMonth,
   initialRows,
 }: {
   month: string;
+  currentMonth: string;
   initialRows: EmployeeAggregation[];
 }) {
+  const monthOptions = buildMonthOptions({ monthsBack: 24, monthsAhead: 1, include: [month, currentMonth] });
   const [rows, setRows] = useState(initialRows);
   const [filter, setFilter] = useState<Filter>("all");
   const [toast, setToast] = useState<string | null>(null);
@@ -131,6 +134,25 @@ export function DashboardClient({
       />
 
       <Card>
+        <form method="get" className="mb-4 flex flex-wrap items-center gap-2.5">
+          <span className="text-[12.5px] font-semibold text-[var(--ink-muted)]">表示する月</span>
+          <Select name="month" defaultValue={month} className="!w-[160px]">
+            {monthOptions.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+                {o.value === currentMonth ? "（受付中の月）" : ""}
+              </option>
+            ))}
+          </Select>
+          <GhostButton type="submit" className="!px-3 !py-1.5 text-[12.5px]">
+            切り替える
+          </GhostButton>
+          {month !== currentMonth && (
+            <span className="text-[12px] text-[var(--warn-ink)]">
+              過去の月を表示中です（退職扱いの人も、この月に申請があれば表示されます）
+            </span>
+          )}
+        </form>
         <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">
           社員{total}名中 {submitted}名 提出済み({total - submitted}名 未提出)
         </p>
@@ -192,7 +214,10 @@ export function DashboardClient({
                 return (
                   <tr key={r.no} className="border-b border-[var(--line)] last:border-none">
                     <td className="px-2.5 py-2.5">{r.no}</td>
-                    <td className="px-2.5 py-2.5">{r.name}</td>
+                    <td className="px-2.5 py-2.5">
+                      {r.name}
+                      {r.retired && <span className="ml-1.5 text-[11px] text-[var(--ink-faint)]">（退職扱い）</span>}
+                    </td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.heat)}</td>

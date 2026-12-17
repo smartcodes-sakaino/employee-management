@@ -16,11 +16,13 @@ const EMPLOYEE_NAV: NavItem[] = [
   { href: "/commute", label: "通勤交通費申請" },
   { href: "/trip", label: "外出交通費申請" },
   { href: "/heat", label: "熱中症アラート申請" },
-  { href: "/irregular", label: "イレギュラー申請", divider: true },
+  { href: "/irregular", label: "イレギュラー申請" },
+  { href: "/mypage", label: "マイページ（申請履歴）", divider: true },
 ];
 
 const ADMIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "集計ダッシュボード" },
+  { href: "/logs", label: "申請ログ" },
   { href: "/mail", label: "エラーメール送信" },
   { href: "/heat-settings", label: "熱中症アラート設定" },
   { href: "/acceptance", label: "受付管理" },

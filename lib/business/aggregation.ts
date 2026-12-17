@@ -1,5 +1,6 @@
 import { getRows } from "@/lib/google/sheets";
 import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holidays";
+import { getCancelledIds } from "@/lib/business/cancellations";
 
 type EmployeeRow = {
   社員番号: string;
@@ -45,6 +46,8 @@ export type EmployeeAggregation = {
   no: string;
   code: number;
   name: string;
+  /** 退職扱いの社員（過去の月に申請があるため表示している） */
+  retired: boolean;
   commute: number | null;
   trip: number | null;
   heat: number | null;
@@ -57,26 +60,48 @@ export type EmployeeAggregation = {
  * (社員数分だけAPI呼び出しを繰り返すと遅くなる/レート制限にかかるため)
  */
 export async function getDashboardData(month: string): Promise<EmployeeAggregation[]> {
-  const [employees, commuteApps, commuteDates, tripEntries, heatApps, heatDates, holidayRows, aggRows, publicHolidays] =
-    await Promise.all([
-      getRows<EmployeeRow>("社員マスタ"),
-      getRows<CommuteAppRow>("通勤交通費申請"),
-      getRows<CommuteDateRow>("通勤交通費申請_出勤日"),
-      getRows<TripEntryRow>("外出交通費申請明細"),
-      getRows<HeatAppRow>("熱中症アラート申請"),
-      getRows<HeatDateRow>("熱中症アラート申請_利用日"),
-      getRows<CompanyHolidayRow>("会社指定休日"),
-      getRows<AggregationRow>("集計結果"),
-      fetchJapanesePublicHolidays(),
-    ]);
+  const [
+    employees,
+    allCommuteApps,
+    commuteDates,
+    allTripEntries,
+    allHeatApps,
+    heatDates,
+    holidayRows,
+    aggRows,
+    publicHolidays,
+    cancelledIds,
+  ] = await Promise.all([
+    getRows<EmployeeRow>("社員マスタ"),
+    getRows<CommuteAppRow>("通勤交通費申請"),
+    getRows<CommuteDateRow>("通勤交通費申請_出勤日"),
+    getRows<TripEntryRow>("外出交通費申請明細"),
+    getRows<HeatAppRow>("熱中症アラート申請"),
+    getRows<HeatDateRow>("熱中症アラート申請_利用日"),
+    getRows<CompanyHolidayRow>("会社指定休日"),
+    getRows<AggregationRow>("集計結果"),
+    fetchJapanesePublicHolidays(),
+    getCancelledIds(),
+  ]);
+
+  // 管理部が取り消した申請・明細は集計に入れない
+  const commuteApps = allCommuteApps.filter((a) => !cancelledIds.has(a.申請ID));
+  const tripEntries = allTripEntries.filter((e) => !cancelledIds.has(e.明細ID));
+  const heatApps = allHeatApps.filter((a) => !cancelledIds.has(a.申請ID));
 
   // 休日判定は「土日 + 日本の祝日 + 会社指定休日」で統一する
   const nonWorkingDates = new Set([...holidayRows.map((h) => h.日付), ...publicHolidays]);
   const [year, m] = month.split("-").map(Number);
 
-  const active = employees.filter((e) => !e.退職日);
+  // 在籍中の社員に加え、退職扱いでもその月に申請がある人は表示する（過去の月を見返すため）
+  const appliedThisMonth = new Set([
+    ...commuteApps.filter((a) => a.対象月 === month).map((a) => a.社員番号),
+    ...tripEntries.filter((e) => e.対象月 === month).map((e) => e.社員番号),
+    ...heatApps.filter((a) => a.対象月 === month).map((a) => a.社員番号),
+  ]);
+  const targets = employees.filter((e) => !e.退職日 || appliedThisMonth.has(e.社員番号));
 
-  return active
+  return targets
     .map((emp) => {
       const commuteApp = commuteApps.find(
         (a) => a.社員番号 === emp.社員番号 && a.対象月 === month && a.イレギュラー区分 !== "TRUE"
@@ -166,6 +191,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         no: emp.社員番号,
         code: Number(emp.社員コード) || 0,
         name: emp.氏名,
+        retired: Boolean(emp.退職日),
         commute: commuteAmount,
         trip: tripAmount,
         heat: heatAmount,
