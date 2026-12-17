@@ -80,10 +80,10 @@ export function HistoryList({
                       <span className={`flex-1 text-[var(--ink)] ${e.cancelled ? "line-through" : ""}`}>{e.summary}</span>
                       {e.cancelled && <Chip variant="danger">取り消し済み</Chip>}
                       <span className="font-bold text-[var(--ink)]">
-                        {e.amount === null ? "-" : `${e.amount.toLocaleString("ja-JP")}円`}
+                        {e.amount === null ? "-" : `${e.amount < 0 ? "−" : ""}${Math.abs(e.amount).toLocaleString("ja-JP")}円`}
                       </span>
                       {e.submittedAt && (
-                        <span className="text-[11.5px] text-[var(--ink-faint)]">{formatDateTime(e.submittedAt)} 送信</span>
+                        <span className="text-[11.5px] text-[var(--ink-faint)]">{formatDateTime(e.submittedAt)} {e.kind === "adjust" ? "登録" : "送信"}</span>
                       )}
                     </summary>
                     <div className="border-t border-[var(--line)] bg-[var(--surface-2)] px-3 py-2.5">

@@ -16,7 +16,8 @@ const STATUS_META: Record<EmployeeStatus, { label: string; variant: "ok" | "info
 };
 
 function fmt(v: number | null): string {
-  return v === null ? "—" : `¥${v.toLocaleString()}`;
+  if (v === null) return "—";
+  return v < 0 ? `−¥${Math.abs(v).toLocaleString()}` : `¥${v.toLocaleString()}`;
 }
 
 type Filter = "all" | "attention" | "pending";
