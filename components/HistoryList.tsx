@@ -72,7 +72,7 @@ export function HistoryList({
                       <Chip variant={KIND_VARIANT[e.kind]}>{KIND_LABEL[e.kind]}</Chip>
                       {employeeNames && (
                         <span className="font-semibold text-[var(--ink)]">
-                          {employeeNames[e.employeeNo] ?? e.employeeNo}
+                          {employeeNames[e.employeeNo] ?? (e.employeeNo || "（社員番号なし）")}
                         </span>
                       )}
                       <span className={`flex-1 text-[var(--ink)] ${e.cancelled ? "line-through" : ""}`}>{e.summary}</span>

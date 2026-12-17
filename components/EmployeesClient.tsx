@@ -219,7 +219,7 @@ export function EmployeesClient({
         <td className="px-2.5 py-2.5">{e.社員コード}</td>
         <td className="px-2.5 py-2.5">{e.氏名}</td>
         <td className="px-2.5 py-2.5">{e.メールアドレス}</td>
-        <td className="px-2.5 py-2.5">
+        <td className="whitespace-nowrap px-2.5 py-2.5">
           {e.退職日 ? (
             <Chip variant="neutral">退職扱い（{e.退職日}）</Chip>
           ) : isSelf ? (
@@ -241,11 +241,11 @@ export function EmployeesClient({
             </Select>
           )}
         </td>
-        <td className="px-2.5 py-2.5 text-right">
+        <td className="whitespace-nowrap px-2.5 py-2.5 text-right">
           {!isSelf && (
             <GhostButton
               type="button"
-              className="!px-2.5 !py-1 text-[12px]"
+              className="whitespace-nowrap !px-2.5 !py-1 text-[12px]"
               disabled={busy}
               onClick={() => changeActive(e, Boolean(e.退職日))}
             >
@@ -264,7 +264,7 @@ export function EmployeesClient({
           <thead>
             <tr>
               {["社員ID", "社員コード", "氏名", "メールアドレス", "権限", ""].map((h) => (
-                <th key={h} className={thClass}>
+                <th key={h} className={`whitespace-nowrap ${thClass}`}>
                   {h}
                 </th>
               ))}
