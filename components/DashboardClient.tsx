@@ -28,7 +28,7 @@ const COLUMNS: { key: keyof EmployeeAggregation; label: string; copy: boolean }[
   { key: "commute", label: "通勤交通費", copy: true },
   { key: "trip", label: "外出交通費", copy: true },
   { key: "heat", label: "熱中症アラート", copy: true },
-  { key: "adjust", label: "調整", copy: true },
+  { key: "adjust", label: "特殊申請", copy: true },
   { key: "status", label: "状態", copy: false },
   { key: "specialNote", label: "特記事項", copy: true },
 ];
@@ -87,7 +87,7 @@ export function DashboardClient({
   }
 
   function buildExportTSV(): string {
-    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "調整", "特記事項"];
+    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "特殊申請", "特記事項"];
     const body = rows.map((r) => [
       r.no,
       r.name,

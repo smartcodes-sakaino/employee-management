@@ -5,7 +5,7 @@ import { getCurrentMonth } from "@/lib/business/acceptance";
 
 // 現行の社員マスタには「所属」列が無い(申請ごとに入力される値のため)。
 // 出力形式は社員リストに合わせるため列自体は用意しつつ、当面は空欄で出力する。
-const HEADER = ["社員番号", "氏名", "所属", "通勤交通費", "外出交通費", "熱中症アラート", "調整", "特記事項"];
+const HEADER = ["社員番号", "氏名", "所属", "通勤交通費", "外出交通費", "熱中症アラート", "特殊申請", "特記事項"];
 
 function csvEscape(v: string): string {
   if (/[",\n]/.test(v)) return '"' + v.replace(/"/g, '""') + '"';

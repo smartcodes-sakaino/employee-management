@@ -14,7 +14,7 @@ export const HISTORY_KIND_LABEL: Record<HistoryKind, string> = {
   irregular: "イレギュラー申請",
   trip: "外出",
   heat: "熱中症アラート",
-  adjust: "調整（管理部）",
+  adjust: "管理部特殊申請",
 };
 
 export type HistoryEntry = {
@@ -205,10 +205,11 @@ export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]
       employeeNo: a.employeeNo,
       month: a.month,
       submittedAt: a.at,
-      summary: `${a.category}の調整 ${sign}${yen(Math.abs(a.amount))}（${a.reason}）`,
+      summary: `${a.category} ${sign}${yen(Math.abs(a.amount))}${a.originMonth ? `（${a.originMonth.replace("-", "年")}月分）` : ""}（${a.reason}）`,
       amount: a.amount,
       details: [
         { label: "区分", value: a.category },
+        { label: "元の月", value: a.originMonth ? `${a.originMonth.replace("-", "年")}月分` : "" },
         { label: "金額", value: `${a.amount < 0 ? "−" : ""}${yen(Math.abs(a.amount))}` },
         { label: "理由", value: a.reason },
         { label: "登録者", value: a.by },

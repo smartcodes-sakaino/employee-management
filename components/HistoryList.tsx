@@ -9,7 +9,7 @@ const KIND_LABEL: Record<HistoryEntry["kind"], string> = {
   irregular: "イレギュラー申請",
   trip: "外出",
   heat: "熱中症アラート",
-  adjust: "調整（管理部）",
+  adjust: "管理部特殊申請",
 };
 
 const KIND_VARIANT: Record<HistoryEntry["kind"], "info" | "ok" | "warn" | "neutral" | "danger"> = {

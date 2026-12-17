@@ -23,6 +23,7 @@ const EMPLOYEE_NAV: NavItem[] = [
 const ADMIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "集計ダッシュボード" },
   { href: "/logs", label: "申請ログ" },
+  { href: "/special", label: "管理部特殊申請" },
   { href: "/mail", label: "エラーメール送信" },
   { href: "/heat-settings", label: "熱中症アラート設定" },
   { href: "/acceptance", label: "受付管理" },

@@ -52,7 +52,7 @@ export type EmployeeAggregation = {
   commute: number | null;
   trip: number | null;
   heat: number | null;
-  /** 管理部が入れた調整（イレギュラー）の合計。マイナスもある */
+  /** 管理部特殊申請の合計。マイナスもある */
   adjust: number | null;
   status: EmployeeStatus;
   specialNote: string;

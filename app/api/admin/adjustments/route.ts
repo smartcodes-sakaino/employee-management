@@ -3,7 +3,7 @@ import { requireAdminSession } from "@/lib/adminSession";
 import { addAdjustment, validateAdjustment } from "@/lib/business/adjustments";
 import { listEmployees } from "@/lib/business/employees";
 
-/** 調整（イレギュラー）を登録する。払いすぎはマイナスの金額で入れる */
+/** 管理部特殊申請を登録する。払いすぎはマイナスの金額で入れる */
 export async function POST(req: Request) {
   const session = await requireAdminSession();
   if (!session) {
@@ -16,6 +16,7 @@ export async function POST(req: Request) {
     category: String(body.category ?? "").trim(),
     amount: Number(body.amount),
     reason: String(body.reason ?? ""),
+    originMonth: String(body.originMonth ?? "").trim(),
   };
   const error = validateAdjustment(input);
   if (error) return NextResponse.json({ error }, { status: 400 });
