@@ -4,7 +4,8 @@ import { useState, type ChangeEvent } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Banner, Card, Chip, Field, FieldRow, GhostButton, Modal, PrimaryButton, Select, TextInput } from "@/components/ui";
 import { decodeCsvBytes } from "@/lib/csv";
-import { parseEmployeeCsv, type EmployeeCsvRow } from "@/lib/employeeCsv";
+import { parseEmployeeCsv, parseEmployeeTable, type EmployeeCsvRow, type SkippedRow } from "@/lib/employeeCsv";
+import { readFirstSheet } from "@/lib/xlsx";
 
 type EmployeeRow = {
   社員番号: string;
@@ -21,11 +22,13 @@ type ImportPlan = {
   reactivated: EmployeeRow[];
   deactivated: EmployeeRow[];
   keptSelf: EmployeeRow | null;
+  keptSkipped: EmployeeRow[];
   unchangedCount: number;
   errors: string[];
 };
 
-const EMPTY_FORM: EmployeeCsvRow = { 社員番号: "", 社員コード: "", 氏名: "", メールアドレス: "" };
+type AddForm = { 社員番号: string; 姓: string; 名: string; メールアドレス: string };
+const EMPTY_FORM: AddForm = { 社員番号: "", 姓: "", 名: "", メールアドレス: "" };
 
 const thClass =
   "border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]";
@@ -59,13 +62,14 @@ export function EmployeesClient({
 
   // CSV取り込み
   const [csvRows, setCsvRows] = useState<EmployeeCsvRow[] | null>(null);
+  const [skipped, setSkipped] = useState<SkippedRow[]>([]);
   const [csvError, setCsvError] = useState<string | null>(null);
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [importing, setImporting] = useState(false);
 
   // 個別登録
   const [addOpen, setAddOpen] = useState(false);
-  const [form, setForm] = useState<EmployeeCsvRow>(EMPTY_FORM);
+  const [form, setForm] = useState<AddForm>(EMPTY_FORM);
   const [addError, setAddError] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -124,29 +128,45 @@ export function EmployeesClient({
     setCsvError(null);
     setPlan(null);
     setCsvRows(null);
+    setSkipped([]);
     if (!file) return;
 
-    const parsed = parseEmployeeCsv(decodeCsvBytes(await file.arrayBuffer()));
+    // SmartHRの書き出しはExcel（.xlsx）。CSVで書き出した場合も読めるようにしておく
+    let parsed: ReturnType<typeof parseEmployeeTable>;
+    try {
+      const bytes = await file.arrayBuffer();
+      parsed = /\.xlsx$/i.test(file.name)
+        ? parseEmployeeTable(await readFirstSheet(bytes))
+        : parseEmployeeCsv(decodeCsvBytes(bytes));
+    } catch (err) {
+      setCsvError(err instanceof Error ? err.message : "ファイルを読めませんでした");
+      return;
+    }
     if (!parsed.ok) {
       setCsvError(parsed.error);
       return;
     }
+    if (parsed.rows.length === 0) {
+      setCsvError("取り込める行がありません（社員番号とメールアドレスがそろった行がありません）");
+      return;
+    }
     setCsvRows(parsed.rows);
+    setSkipped(parsed.skipped);
     setImporting(true);
     try {
       const res = await fetch("/api/admin/employees/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "preview", rows: parsed.rows }),
+        body: JSON.stringify({ mode: "preview", rows: parsed.rows, skipped: parsed.skipped }),
       });
       const data = await res.json();
       if (!res.ok && !data.plan) {
-        setCsvError(data.error ?? "CSVの確認に失敗しました");
+        setCsvError(data.error ?? "ファイルの確認に失敗しました");
         return;
       }
       setPlan(data.plan);
     } catch {
-      setCsvError("CSVの確認に失敗しました。時間をおいて再度お試しください。");
+      setCsvError("ファイルの確認に失敗しました。時間をおいて再度お試しください。");
     } finally {
       setImporting(false);
     }
@@ -159,7 +179,7 @@ export function EmployeesClient({
       const res = await fetch("/api/admin/employees/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mode: "apply", rows: csvRows }),
+        body: JSON.stringify({ mode: "apply", rows: csvRows, skipped }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -170,6 +190,7 @@ export function EmployeesClient({
       setEmployees(data.employees);
       setPlan(null);
       setCsvRows(null);
+      setSkipped([]);
       showToast("社員リストを取り込みました");
     } catch {
       setCsvError("取り込みに失敗しました。時間をおいて再度お試しください。");
@@ -185,7 +206,11 @@ export function EmployeesClient({
       const res = await fetch("/api/admin/employees", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          社員番号: form.社員番号,
+          氏名: `${form.姓.trim()}${form.名.trim()}`,
+          メールアドレス: form.メールアドレス,
+        }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -215,8 +240,7 @@ export function EmployeesClient({
     const busy = savingId === e.社員番号;
     return (
       <tr key={e.社員番号} className="border-b border-[var(--line)] last:border-none">
-        <td className="px-2.5 py-2.5">{e.社員番号}</td>
-        <td className="px-2.5 py-2.5">{e.社員コード}</td>
+        <td className="whitespace-nowrap px-2.5 py-2.5">{e.社員番号}</td>
         <td className="px-2.5 py-2.5">{e.氏名}</td>
         <td className="px-2.5 py-2.5">{e.メールアドレス}</td>
         <td className="whitespace-nowrap px-2.5 py-2.5">
@@ -263,7 +287,7 @@ export function EmployeesClient({
         <table className="w-full border-collapse text-[13px]">
           <thead>
             <tr>
-              {["社員ID", "社員コード", "氏名", "メールアドレス", "権限", ""].map((h) => (
+              {["社員番号", "氏名", "メールアドレス", "権限", ""].map((h) => (
                 <th key={h} className={`whitespace-nowrap ${thClass}`}>
                   {h}
                 </th>
@@ -285,14 +309,19 @@ export function EmployeesClient({
       />
 
       <Card
-        title="社員リストの取り込み（CSV）"
-        hint="SmartHRなどから書き出したCSVを選ぶと、取り込む前に変更内容を表示します。列は 社員ID・社員コード・氏名・メールアドレス。CSVにいない在籍中の社員は退職扱いになります（あとから「在籍に戻す」で戻せます）。権限は変わりません。"
+        title="社員リストの取り込み（SmartHR）"
+        hint="SmartHRから書き出したExcel（.xlsx）かCSVを選ぶと、取り込む前に変更内容を表示します。使う列は 社員番号・姓・名・メールアドレス。ファイルにいない在籍中の社員は退職扱いになります（あとから「在籍に戻す」で戻せます）。権限は変わりません。"
       >
         {csvError && <Banner variant="danger">{csvError}</Banner>}
         <div className="flex flex-wrap items-center gap-2.5">
           <label className="cursor-pointer rounded-[6px] border border-[var(--line-strong)] px-4 py-2.5 text-[13.5px] font-bold text-[var(--ink)] hover:bg-[var(--surface-2)]">
-            CSVファイルを選ぶ
-            <input type="file" accept=".csv,text/csv" className="hidden" onChange={handleCsvFile} />
+            ファイルを選ぶ（.xlsx / .csv）
+            <input
+              type="file"
+              accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              className="hidden"
+              onChange={handleCsvFile}
+            />
           </label>
           <GhostButton type="button" onClick={() => setAddOpen(true)}>
             + 1人ずつ登録する
@@ -304,7 +333,7 @@ export function EmployeesClient({
           <div className="mt-4 rounded-[8px] border border-[var(--line)] p-4">
             {plan.errors.length > 0 ? (
               <>
-                <Banner variant="danger">CSVに直すところがあるため、取り込めません</Banner>
+                <Banner variant="danger">ファイルに直すところがあるため、取り込めません</Banner>
                 <PlanList title="直すところ" items={plan.errors} />
               </>
             ) : (
@@ -312,16 +341,31 @@ export function EmployeesClient({
                 <PlanList title="新しく追加" items={plan.added.map((r) => `${r.社員番号} ${r.氏名}（${r.メールアドレス}）`)} />
                 <PlanList
                   title="情報を更新"
-                  items={plan.updated.map(
-                    (u) => `${u.before.社員番号} ${u.before.氏名} → ${u.after.氏名}（${u.after.メールアドレス}）`
-                  )}
+                  items={plan.updated.map((u) => {
+                    const nameChanged = u.before.氏名.normalize("NFKC").replace(/\s/g, "") !== u.after.氏名;
+                    const mailChanged = u.before.メールアドレス.toLowerCase() !== u.after.メールアドレス.toLowerCase();
+                    const parts = [
+                      nameChanged ? `氏名 ${u.before.氏名} → ${u.after.氏名}` : u.before.氏名,
+                      mailChanged ? `メール ${u.before.メールアドレス || "（なし）"} → ${u.after.メールアドレス}` : "",
+                    ].filter(Boolean);
+                    return `${u.before.社員番号} ${parts.join("、")}`;
+                  })}
                 />
                 <PlanList title="在籍に戻す" items={plan.reactivated.map((e) => `${e.社員番号} ${e.氏名}`)} />
                 <PlanList title="退職扱いにする" items={plan.deactivated.map((e) => `${e.社員番号} ${e.氏名}`)} />
                 {plan.keptSelf && (
                   <Banner variant="warn">
-                    {plan.keptSelf.氏名}さん（取り込みを行っているご本人）はCSVにいませんが、ログインできなくなるため退職扱いにしません
+                    {plan.keptSelf.氏名}さん（取り込みを行っているご本人）はファイルにいませんが、ログインできなくなるため退職扱いにしません
                   </Banner>
+                )}
+                <PlanList
+                  title="ファイルにいるが取り込めなかった行（社員マスタは変えません）"
+                  items={skipped.map((s) => `${s.line}行目 ${s.employeeNo ? `${s.employeeNo} ` : ""}${s.name}：${s.reason}`)}
+                />
+                {plan.keptSkipped.length > 0 && (
+                  <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">
+                    上のうち社員マスタにいる {plan.keptSkipped.map((e) => e.氏名).join("、")} さんは、退職扱いにせずそのままにします
+                  </p>
                 )}
                 <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">変更なし：{plan.unchangedCount}人</p>
                 <div className="flex justify-end gap-2.5">
@@ -330,6 +374,7 @@ export function EmployeesClient({
                     onClick={() => {
                       setPlan(null);
                       setCsvRows(null);
+                      setSkipped([]);
                     }}
                   >
                     やめる
@@ -368,14 +413,18 @@ export function EmployeesClient({
       >
         {addError && <Banner variant="danger">{addError}</Banner>}
         <FieldRow>
-          <Field label="社員ID">
-            <TextInput value={form.社員番号} onChange={(e) => setForm({ ...form, 社員番号: e.target.value })} />
+          <Field label="社員番号">
+            <TextInput
+              placeholder="例：tm260001"
+              value={form.社員番号}
+              onChange={(e) => setForm({ ...form, 社員番号: e.target.value })}
+            />
           </Field>
-          <Field label="社員コード">
-            <TextInput value={form.社員コード} onChange={(e) => setForm({ ...form, 社員コード: e.target.value })} />
+          <Field label="姓">
+            <TextInput value={form.姓} onChange={(e) => setForm({ ...form, 姓: e.target.value })} />
           </Field>
-          <Field label="氏名">
-            <TextInput value={form.氏名} onChange={(e) => setForm({ ...form, 氏名: e.target.value })} />
+          <Field label="名">
+            <TextInput value={form.名} onChange={(e) => setForm({ ...form, 名: e.target.value })} />
           </Field>
           <Field label="メールアドレス">
             <TextInput
@@ -392,7 +441,7 @@ export function EmployeesClient({
           <PrimaryButton
             type="button"
             onClick={submitAdd}
-            disabled={adding || !form.社員番号 || !form.氏名 || !form.メールアドレス}
+            disabled={adding || !form.社員番号 || !form.姓 || !form.メールアドレス}
           >
             {adding ? "登録中…" : "登録する"}
           </PrimaryButton>

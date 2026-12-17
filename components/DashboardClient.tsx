@@ -166,7 +166,7 @@ export function DashboardClient({
           社員{total}名中 {submitted}名 提出済み({total - submitted}名 未提出)
         </p>
         <p className="mb-4 text-[12.5px] text-[var(--ink-muted)]">
-          白=正常、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員リスト(社員コード順)と一致しています。
+          白=正常、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員番号順です。
         </p>
 
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -174,7 +174,7 @@ export function DashboardClient({
             社員リスト形式でエクスポート
           </PrimaryButton>
           <span className="text-[12.5px] text-[var(--ink-muted)]">
-            絞り込みに関わらず、未提出の方も含めた社員全員分(社員コード順)を出力します。
+            絞り込みに関わらず、未提出の方も含めた社員全員分(社員番号順)を出力します。
           </span>
         </div>
 

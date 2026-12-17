@@ -19,7 +19,6 @@ export async function POST(req: Request) {
   const body = (await req.json()) as Record<string, unknown>;
   const result = await addEmployee({
     社員番号: String(body.社員番号 ?? "").trim(),
-    社員コード: String(body.社員コード ?? "").trim(),
     氏名: String(body.氏名 ?? "").trim(),
     メールアドレス: String(body.メールアドレス ?? "").trim(),
   });

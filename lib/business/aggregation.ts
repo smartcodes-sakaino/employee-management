@@ -210,5 +210,6 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         specialNote: specialNoteRow?.特記事項 ?? "",
       };
     })
-    .sort((a, b) => a.code - b.code);
+    // 社員コードは使わなくなったので社員番号順（番号は入社年順なので、以前の社員コード順とほぼ同じ）
+    .sort((a, b) => a.no.localeCompare(b.no, "ja", { numeric: true }));
 }
