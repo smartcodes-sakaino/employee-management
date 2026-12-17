@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { appendRow } from "@/lib/google/sheets";
 import { getAcceptanceStatus, getCurrentMonth } from "@/lib/business/acceptance";
+import { clearDraftAfterSubmit } from "@/lib/business/drafts";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -65,6 +66,8 @@ export async function POST(req: Request) {
       熱中症アラート振替: entry.transportation === "バス" ? entry.isHeatstrokeTransfer : false,
     });
   }
+
+  await clearDraftAfterSubmit(session.user.employeeNo, "trip", currentMonth);
 
   return NextResponse.json({ count: entries.length });
 }

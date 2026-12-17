@@ -14,6 +14,7 @@ import {
   Textarea,
   TextInput,
 } from "@/components/ui";
+import { useDraft } from "@/components/useDraft";
 
 type AcceptanceStatus = "before" | "open" | "closed";
 type CommuteDate = { day: number; type: "round" | "one" };
@@ -55,6 +56,41 @@ export function CommuteForm({
   const [note, setNote] = useState("");
 
   const isOpen = status === "open";
+
+  const draft = useDraft({
+    type: "commute",
+    enabled: !initialSubmitted && status !== "closed",
+    snapshot: () => ({
+      usePass,
+      fareChanged,
+      dates,
+      transportation,
+      destination,
+      purpose,
+      departure,
+      arrival,
+      commuterPassFee,
+      oneWayFee,
+      newFee,
+      fareChangeDate,
+      note,
+    }),
+    restore: (d) => {
+      setUsePass(d.usePass);
+      setFareChanged(d.fareChanged);
+      setDates(d.dates);
+      setTransportation(d.transportation);
+      setDestination(d.destination);
+      setPurpose(d.purpose);
+      setDeparture(d.departure);
+      setArrival(d.arrival);
+      setCommuterPassFee(d.commuterPassFee);
+      setOneWayFee(d.oneWayFee);
+      setNewFee(d.newFee);
+      setFareChangeDate(d.fareChangeDate);
+      setNote(d.note);
+    },
+  });
 
   async function handleFetchCalendar() {
     setFetchingCalendar(true);
@@ -169,6 +205,8 @@ export function CommuteForm({
       )}
       {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       {infoMessage && <Banner variant="info">{infoMessage}</Banner>}
+      {draft.draftError && <Banner variant="danger">{draft.draftError}</Banner>}
+      {draft.draftMessage && <Banner variant="info">{draft.draftMessage}</Banner>}
 
       <Card title="基本情報" hint="対象月は管理者が設定した現在の受付月が自動的に適用されます。">
         <FieldRow>
@@ -351,7 +389,13 @@ export function CommuteForm({
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <GhostButton type="button">下書き保存</GhostButton>
+        <GhostButton
+          type="button"
+          onClick={draft.save}
+          disabled={draft.saving || status === "closed"}
+        >
+          {draft.saving ? "保存中…" : "下書き保存"}
+        </GhostButton>
         <PrimaryButton type="button" onClick={handleSubmit} disabled={!isOpen || submitting}>
           {submitting ? "送信中…" : "この内容で申請する"}
         </PrimaryButton>

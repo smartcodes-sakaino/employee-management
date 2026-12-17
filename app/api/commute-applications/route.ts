@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { appendRow } from "@/lib/google/sheets";
 import { getAcceptanceStatus, getCurrentMonth } from "@/lib/business/acceptance";
 import { hasSubmittedThisMonth } from "@/lib/business/commute";
+import { clearDraftAfterSubmit } from "@/lib/business/drafts";
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -93,6 +94,10 @@ export async function POST(req: Request) {
         種別: d.type,
       });
     }
+  }
+
+  if (!isIrregular) {
+    await clearDraftAfterSubmit(session.user.employeeNo, "commute", month);
   }
 
   return NextResponse.json({ id: applicationId, month });

@@ -92,6 +92,10 @@ export const SHEET_SCHEMA: SheetDefinition[] = [
     columns: ["日付", "備考"],
   },
   {
+    name: "下書き",
+    columns: ["社員番号", "申請種別", "対象月", "内容", "更新日時"],
+  },
+  {
     name: "通知履歴",
     columns: ["ログID", "社員番号", "対象月", "エラー種別", "件名", "本文", "送信者", "送信日時"],
   },

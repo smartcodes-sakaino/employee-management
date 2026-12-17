@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Banner, Card, GhostButton, PrimaryButton, RadioLabel, Select, TextInput, Textarea } from "@/components/ui";
+import { useDraft } from "@/components/useDraft";
 
 type AcceptanceStatus = "before" | "open" | "closed";
 
@@ -43,6 +44,18 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
   const [successMessage, setSuccessMessage] = useState(false);
 
   const isOpen = status === "open";
+
+  const draft = useDraft({
+    type: "trip",
+    enabled: status !== "closed",
+    snapshot: () => ({ rows, note }),
+    restore: (d) => {
+      // 行のidは画面の中だけの番号なので、読み込み直すときに振り直す
+      const restored = Array.isArray(d.rows) && d.rows.length > 0 ? d.rows : [emptyRow()];
+      setRows(restored.map((r) => ({ ...emptyRow(), ...r, id: rowSeq++ })));
+      setNote(d.note ?? "");
+    },
+  });
 
   function updateRow(id: number, patch: Partial<TripRow>) {
     setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
@@ -105,12 +118,14 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
       {status !== "open" && (
         <Banner variant={status === "before" ? "warn" : "danger"}>
           {status === "before"
-            ? "現在は受付前です。管理者が受付を開始するまで送信できません。"
+            ? "現在は受付前です。管理者が受付を開始するまで送信できません(下書き保存は可能です)。"
             : "受付は締め切りました。修正が必要な場合は管理部にご連絡ください。"}
         </Banner>
       )}
       {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       {successMessage && <Banner variant="ok">送信しました({month}分として登録されました)</Banner>}
+      {draft.draftError && <Banner variant="danger">{draft.draftError}</Banner>}
+      {draft.draftMessage && <Banner variant="info">{draft.draftMessage}</Banner>}
 
       <Card
         title="外出の明細"
@@ -253,7 +268,13 @@ export function TripForm({ month, status }: { month: string; status: AcceptanceS
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <GhostButton type="button">下書き保存</GhostButton>
+        <GhostButton
+          type="button"
+          onClick={draft.save}
+          disabled={draft.saving || status === "closed"}
+        >
+          {draft.saving ? "保存中…" : "下書き保存"}
+        </GhostButton>
         <PrimaryButton type="button" onClick={handleSubmit} disabled={!isOpen || submitting}>
           {submitting ? "送信中…" : "この内容で申請する"}
         </PrimaryButton>

@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PageHeader } from "@/components/PageHeader";
 import { Banner, Card, Field, FieldRow, GhostButton, PrimaryButton, Select, TextInput, Textarea } from "@/components/ui";
+import { useDraft } from "@/components/useDraft";
 
 type AcceptanceStatus = "before" | "open" | "closed";
 const BASES = ["東京", "大阪", "福岡", "静岡"] as const;
@@ -28,13 +29,44 @@ export function HeatForm({ month, status }: { month: string; status: AcceptanceS
   const [successMessage, setSuccessMessage] = useState(false);
 
   const isOpen = status === "open";
+  // 下書きで拠点が変わるときは、拠点変更のリセットで選んだ日が消えないよう、ここに預けておく
+  const pendingDaysRef = useRef<number[] | null>(null);
+
+  const draft = useDraft({
+    type: "heat",
+    enabled: status !== "closed",
+    snapshot: () => ({
+      base,
+      homeToStationRoute,
+      homeToStationFee,
+      stationToOfficeRoute,
+      stationToOfficeFee,
+      note,
+      selectedDays,
+    }),
+    restore: (d) => {
+      const days = Array.isArray(d.selectedDays) ? d.selectedDays : [];
+      if (BASES.includes(d.base) && d.base !== base) {
+        pendingDaysRef.current = days;
+        setBase(d.base);
+      } else {
+        setSelectedDays(days);
+      }
+      setHomeToStationRoute(d.homeToStationRoute ?? "");
+      setHomeToStationFee(d.homeToStationFee ?? "");
+      setStationToOfficeRoute(d.stationToOfficeRoute ?? "");
+      setStationToOfficeFee(d.stationToOfficeFee ?? "");
+      setNote(d.note ?? "");
+    },
+  });
 
   useEffect(() => {
     let cancelled = false;
     // 拠点/対象月が変わるたびに選択状態をリセットし、その組み合わせの候補日を取得し直す。
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 依存変更時の意図的なリセット
     setLoadingCandidates(true);
-    setSelectedDays([]);
+    setSelectedDays(pendingDaysRef.current ?? []);
+    pendingDaysRef.current = null;
     fetch(`/api/heatstroke/target-dates?base=${encodeURIComponent(base)}&month=${month}`)
       .then((res) => res.json())
       .then((data) => {
@@ -99,12 +131,14 @@ export function HeatForm({ month, status }: { month: string; status: AcceptanceS
       {status !== "open" && (
         <Banner variant={status === "before" ? "warn" : "danger"}>
           {status === "before"
-            ? "現在は受付前です。管理者が受付を開始するまで送信できません。"
+            ? "現在は受付前です。管理者が受付を開始するまで送信できません(下書き保存は可能です)。"
             : "受付は締め切りました。修正が必要な場合は管理部にご連絡ください。"}
         </Banner>
       )}
       {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       {successMessage && <Banner variant="ok">熱中症アラート時の交通費申請を送信しました</Banner>}
+      {draft.draftError && <Banner variant="danger">{draft.draftError}</Banner>}
+      {draft.draftMessage && <Banner variant="info">{draft.draftMessage}</Banner>}
 
       <Card title="拠点・経路">
         <FieldRow>
@@ -190,7 +224,13 @@ export function HeatForm({ month, status }: { month: string; status: AcceptanceS
       </Card>
 
       <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <GhostButton type="button">下書き保存</GhostButton>
+        <GhostButton
+          type="button"
+          onClick={draft.save}
+          disabled={draft.saving || status === "closed"}
+        >
+          {draft.saving ? "保存中…" : "下書き保存"}
+        </GhostButton>
         <PrimaryButton type="button" onClick={handleSubmit} disabled={!isOpen || submitting}>
           {submitting ? "送信中…" : "この内容で申請する"}
         </PrimaryButton>
