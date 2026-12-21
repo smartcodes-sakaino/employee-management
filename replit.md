@@ -3,7 +3,7 @@
 Next.js製の交通費精算アプリ。2026-12-21 から、GitHubリポジトリ (smartcodes-sakaino/employee-management) はこのReplitプロジェクトと同じ形(アプリは `artifacts/employee-management/`)になった。コードはPCで直してGitHubのmainへpushし、Replitでは `git pull` で取り込む。Replitの中でアプリのコードを直したときも、コミットしてGitHubへpushし、PCとずれないようにする。
 
 - 場所: `artifacts/employee-management/`(npm管理・pnpmワークスペース外のスタンドアロンNext.jsアプリ)。反映の流れはその `README.md` を参照
-- `.migration-backup/` は2026-07に取り込んだときの元コードの控え(アプリは使っていない)
+- 2026-07に取り込んだときの元コードの控え `.migration-backup/` は2026-12-21に消した(中身はGitの履歴 09371e2 に残っている)
 - データストア: ReplitのPostgreSQL(`DATABASE_URL`)。表はアプリが最初の接続で自分で作る(2026-12にGoogle Sheetsから移行)。認証: NextAuth + Google OAuth(tcdigital.jpドメイン制限)
 - **`lib/db`(Drizzle)の `push` を本番DBに対して実行しないこと**。`lib/db` の定義は空なので、交通費アプリの表を消そうとするおそれがある。そのため `scripts/post-merge.sh` からも外した
 - `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` は引用符付きで保存されているため、起動コマンドで引用符を除去してから渡している(artifact.toml参照)

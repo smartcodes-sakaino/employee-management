@@ -9,7 +9,7 @@ Google Form + スプレッドシート + GASで運用していた交通費(通�
 ## 置き場所と反映の流れ(2026-12-21 から)
 
 - リポジトリは Replit のプロジェクトと同じ形。アプリ本体はこのフォルダ `artifacts/employee-management/`(npm 管理の普通の Next.js)。リポジトリのルートは Replit の pnpm ワークスペースで、このアプリはワークスペースの外(`pnpm-workspace.yaml` で除外)
-- `.migration-backup/` は 2026-07 に Replit へ取り込んだときの元コードの控え。アプリは使っていない
+- 2026-07 に Replit へ取り込んだときの元コードの控え `.migration-backup/` は 2026-12-21 に消した(中身は Git の履歴 09371e2 に残っている)
 - 反映の流れ:
   1. PC で直して試験・ビルドを通し、GitHub の main へ push
   2. Replit の Shell で `cd ~/workspace && git pull`(または Git ペインの Pull)
