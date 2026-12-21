@@ -85,7 +85,10 @@ export function AppShell({
             </div>
             <nav className="flex flex-col gap-1">
               {group.items.map((item) => {
-                const active = !item.external && (pathname?.startsWith(item.href) ?? false);
+                // 「/heat」と「/heat-settings」のように頭が同じものを取り違えないよう、区切り（/）まで含めて比べる
+                const active =
+                  !item.external &&
+                  (pathname === item.href || (pathname?.startsWith(`${item.href}/`) ?? false));
                 return (
                   <div key={item.href}>
                     {item.divider && <div className="mx-2 my-2 h-px bg-[var(--line)]" />}
