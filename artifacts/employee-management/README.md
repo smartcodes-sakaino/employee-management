@@ -25,24 +25,23 @@ Google Form + スプレッドシート + GASで運用していた交通費(通�
   - 読み書きは `lib/db/table.ts`、テーブル定義は `lib/db/schema.ts`
   - ローカルの試験用には PGlite(PCの中だけで動くPostgreSQL)を使える
 - NextAuth.js (Google OAuth, tcdigital.jpドメイン制限)
-- googleapis (Google Calendar API。移行スクリプトでだけ Google Sheets API)
+- googleapis (Google Calendar API・Gmail API。どちらもログインした本人の権限で使う)
 - Tailwind CSS
 
 ## セットアップ手順
 
 1. `npm install`
-2. Google Cloudでサービスアカウントを作成し、Calendar APIを有効化する
+2. Google Cloudで Calendar API と Gmail API を有効化する(サービスアカウントは2026-12のDB移行で不要になった)
 3. `.env.local.example` を `.env.local` にコピーし、各値を設定する。`DATABASE_URL` は本番なら `postgres://...`(ReplitでPostgreSQLを追加すると入る)、ローカルの試験なら `pglite:./.pglite`
 4. テーブルはアプリの最初の接続で自動で作られる(手で作るなら `npm run setup:db`。何度実行しても安全)
 5. Google Cloud ConsoleでOAuthクライアントを作成し、`GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` を設定する
 6. 社員マスタに、少なくとも自分自身(社員番号・氏名・メールアドレス・ロール=admin)を1件登録する(初回ログインの照合に必要): `npm run add:employee -- <社員番号> <社員コード> <氏名> <メールアドレス> admin`
 7. `npm run dev` で起動し、Googleでログインする
 
-## スプレッドシートからの移行(2026-12、1回だけ)
+## スプレッドシートからの移行(2026-12-21 に済んだ)
 
-- `npm run migrate:sheets` … 試し運転。シート「DB用」を読むだけで、件数・形をそろえた値・重複を表示する
-- `npm run migrate:sheets -- --apply` … `DATABASE_URL` のDBへ書き込み、読み直してシートと一致するか確かめる(移す先が空でないときは止まる。やり直しは `--replace`)
-- 移行には `GOOGLE_SERVICE_ACCOUNT_*` と `SYSTEM_DB_SPREADSHEET_ID` が要る。移行が済んだら `lib/google/sheets.ts`・`lib/google/schema.ts`・`scripts/setup-sheets.ts` は消してよい
+- 本番のシート「DB用」14タブ・221件を Replit の PostgreSQL へ移し、全件一致を確かめた
+- 移行に使った部品(`lib/google/sheets.ts`・`lib/google/schema.ts`・`scripts/setup-sheets.ts`・`scripts/migrate-sheets-to-db.ts`)は同日に消した。もう一度使うときは Git の履歴(64b66d9 以前)から取り出す
 
 ## 試験
 

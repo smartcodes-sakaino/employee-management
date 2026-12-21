@@ -17,8 +17,8 @@ const EMPLOYEE_NAV: NavItem[] = [
   { href: "/trip", label: "外出交通費申請" },
   { href: "/heat", label: "熱中症アラート申請" },
   { href: "/irregular", label: "イレギュラー申請" },
-  { href: "/mypage", label: "マイページ（申請履歴）", divider: true },
 ];
+// マイページ（申請履歴）は、左下の名前のところから開く（2026-12-21 本人の要望でメニューから移した）
 
 const ADMIN_NAV: NavItem[] = [
   { href: "/dashboard", label: "集計ダッシュボード" },
@@ -104,15 +104,22 @@ export function AppShell({
         ))}
 
         <div className="mt-auto border-t border-[var(--line)] pt-3">
-          <div className="flex items-center gap-2 rounded-[6px] p-2">
+          <Link
+            href="/mypage"
+            title="マイページ（申請履歴）を開く"
+            className={`group flex items-center gap-2 rounded-[6px] p-2 ${
+              pathname?.startsWith("/mypage") ? "bg-[var(--accent-soft)]" : "hover:bg-[var(--surface-2)]"
+            }`}
+          >
             <div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full bg-[var(--accent)] text-[11px] font-bold text-[var(--accent-ink)]">
               {initial}
             </div>
-            <div className="flex min-w-0 flex-col leading-tight">
+            <div className="flex min-w-0 flex-1 flex-col leading-tight">
               <strong className="truncate text-[12.5px] text-[var(--ink)]">{userName}</strong>
               <span className="truncate text-[10.5px] text-[var(--ink-faint)]">{userEmail}</span>
             </div>
-          </div>
+            <span className="flex-none text-[11px] text-[var(--ink-faint)] group-hover:text-[var(--ink)]">マイページ ›</span>
+          </Link>
           <button
             type="button"
             onClick={() => signOut({ callbackUrl: "/login" })}

@@ -7,10 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "setup:sheets": "tsx scripts/setup-sheets.ts",
     "add:employee": "tsx scripts/add-employee.ts",
     "setup:db": "tsx scripts/setup-db.ts",
-    "migrate:sheets": "tsx scripts/migrate-sheets-to-db.ts",
     "test:db": "tsx scripts/test-db.ts"
   },
   "dependencies": {

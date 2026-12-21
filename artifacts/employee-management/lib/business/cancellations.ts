@@ -42,8 +42,8 @@ function toCancellation(r: CancellationRow): Cancellation {
 }
 
 /**
- * 取り消し記録を全部読む。「取り消し記録」タブがまだない環境（setup:sheets 未実行）でも
- * 申請や集計が止まらないよう、読めないときは空として扱う。
+ * 取り消し記録を全部読む。読めないとき（DBの不調など）でも
+ * 申請や集計が止まらないよう、空として扱う。
  */
 export async function listCancellations(): Promise<Cancellation[]> {
   try {
