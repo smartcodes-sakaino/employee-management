@@ -146,7 +146,7 @@ export function AppShell({
               <strong className="truncate text-[14px] text-[var(--ink)]">{userName}</strong>
               <span className="truncate text-[11.5px] text-[var(--ink-faint)]">{userEmail}</span>
             </div>
-            <span className="flex-none text-[12px] font-bold text-[var(--accent)] group-hover:underline">マイページ ›</span>
+            <span className="flex-none text-[18px] font-bold leading-none text-[var(--accent)] transition-transform group-hover:translate-x-0.5" aria-hidden="true">›</span>
           </Link>
           <button
             type="button"
