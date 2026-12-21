@@ -2,9 +2,21 @@
 
 Google Form + スプレッドシート + GASで運用していた交通費(通勤・外出・熱中症アラート)精算システムのWebアプリ版。
 
-- 要件定義: `../requirements.md`
-- 設計書一式: `../設計書/`(概要・機能・画面・詳細・非機能要件・インフラ設計はMarkdown、DB/API/外部インターフェース/テスト仕様書はGoogle Sheets)
-- プロトタイプ: `../kotsuhi-prototype.html`
+- 要件定義: `../../../requirements.md`(リポジトリの外。PCの `交通費精算` フォルダ)
+- 設計書一式: `../../../設計書/`(概要・機能・画面・詳細・非機能要件・インフラ設計はMarkdown、DB/API/外部インターフェース/テスト仕様書はGoogle Sheets)
+- プロトタイプ: `../../../kotsuhi-prototype.html`
+
+## 置き場所と反映の流れ(2026-12-21 から)
+
+- リポジトリは Replit のプロジェクトと同じ形。アプリ本体はこのフォルダ `artifacts/employee-management/`(npm 管理の普通の Next.js)。リポジトリのルートは Replit の pnpm ワークスペースで、このアプリはワークスペースの外(`pnpm-workspace.yaml` で除外)
+- `.migration-backup/` は 2026-07 に Replit へ取り込んだときの元コードの控え。アプリは使っていない
+- 反映の流れ:
+  1. PC で直して試験・ビルドを通し、GitHub の main へ push
+  2. Replit の Shell で `cd ~/workspace && git pull`(または Git ペインの Pull)
+  3. 部品が増えたときは `cd artifacts/employee-management && npm install --include=dev`
+  4. Replit で Republish(公開の作り直しは `.replit-artifact/artifact.toml` のとおり `npm install --include=dev && npm run build`)
+- Replit 独自の設定もリポジトリに入っている: `.npmrc`(独自レジストリを外した)、`.replit-artifact/artifact.toml`(起動・ビルドの命令。秘密鍵の引用符を外す処理、本番の `NEXTAUTH_URL` を `REPLIT_DOMAINS` から作る処理)
+- PC では、作業フォルダのルートで開発サーバーを起動する設定は `.claude/launch.json`(`npm --prefix artifacts/employee-management run dev`)
 
 ## 技術スタック
 

@@ -4,7 +4,7 @@
     {
       "name": "kotsuhi-portal",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": ["--prefix", "artifacts/employee-management", "run", "dev"],
       "port": 3000
     }
   ]
