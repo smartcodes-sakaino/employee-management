@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "交通費精算アプリ"
+version = "1.0.0"
+id = "employee-management-web-1"
+
+[[services]]
+localPort = 3000
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "export GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=\"$(node -e 'process.stdout.write((process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY||\"\").replace(/^\"+|\"+$/g,\"\"))')\" && npm run dev -- -p 3000"
+
+[services.production]
+
+[services.production.build]
+args = ["bash", "-c", "cd artifacts/employee-management && npm install --include=dev && npm run build"]
+
+[services.production.build.env]
+NODE_ENV = "production"
+
+[services.production.run]
+args = ["bash", "-c", "cd artifacts/employee-management && export NEXTAUTH_URL=\"https://${REPLIT_DOMAINS%%,*}\" && export GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY=\"$(node -e 'process.stdout.write((process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY||\"\").replace(/^\"+|\"+$/g,\"\"))')\" && npm run start -- -p 3000"]
+
+[services.production.run.env]
+NODE_ENV = "production"
+PORT = "3000"
+
+[services.production.health.startup]
+path = "/login"

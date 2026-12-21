@@ -1,0 +1,25 @@
+modules = ["nodejs-24"]
+
+[deployment]
+router = "application"
+deploymentTarget = "autoscale"
+
+[deployment.postBuild]
+args = ["pnpm", "store", "prune"]
+env = { "CI" = "true" }
+
+[workflows]
+
+[agent]
+stack = "PNPM_WORKSPACE"
+expertMode = true
+
+[postMerge]
+path = "scripts/post-merge.sh"
+timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+GOOGLE_WORKSPACE_DOMAIN = "tcdigital.jp"
+NEXTAUTH_URL = "https://50a51063-b057-4b97-9f91-b1630a09d22b-00-111zqo11tm52t.sisko.replit.dev"

@@ -1,0 +1,1 @@
+- [Imported Next.js app quirks](imported-nextjs-app.md) — as-is GitHub import: quoted private-key secret, iframe OAuth block, custom npm registry disabled, artifact registration lessons.
