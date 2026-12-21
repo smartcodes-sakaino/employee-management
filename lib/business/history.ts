@@ -1,10 +1,10 @@
-import { getRows } from "@/lib/google/sheets";
+import { getRows } from "@/lib/db/table";
 import { listCancellations, type CancelKind, type Cancellation } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
 
 /**
  * 申請の履歴を、種類（通勤・イレギュラー・外出・熱中症）をそろえた形で読み出す。
- * 社員のマイページと、管理者の申請ログの両方で使う。シートは1回ずつだけ読む。
+ * 社員のマイページと、管理者の申請ログの両方で使う。テーブルは1回ずつだけ読む。
  */
 
 export type HistoryKind = "commute" | "irregular" | "trip" | "heat" | "adjust";

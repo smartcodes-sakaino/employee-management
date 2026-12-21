@@ -1,4 +1,4 @@
-import { appendRow, findRowNumberByMatch, getRows, deleteRow } from "@/lib/google/sheets";
+import { appendRow, findRowNumberByMatch, getRows, deleteRow } from "@/lib/db/table";
 
 /**
  * 申請の取り消し記録。誤申請・取り下げの問い合わせがあったとき、管理部が申請を取り消す。

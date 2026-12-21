@@ -1,7 +1,7 @@
 import { getCurrentMonth } from "@/lib/business/acceptance";
 import { getDashboardData } from "@/lib/business/aggregation";
 import { buildTemplate } from "@/lib/business/mailTemplates";
-import { getRows } from "@/lib/google/sheets";
+import { getRows } from "@/lib/db/table";
 import { MailClient, type MailQueueItem } from "@/components/MailClient";
 
 type NotificationRow = { 社員番号: string; 対象月: string; エラー種別: string };

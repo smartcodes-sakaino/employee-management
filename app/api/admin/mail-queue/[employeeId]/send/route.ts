@@ -1,7 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { appendRow, getRows } from "@/lib/google/sheets";
+import { appendRow, getRows } from "@/lib/db/table";
 import { getCurrentMonth } from "@/lib/business/acceptance";
 import { getDashboardData } from "@/lib/business/aggregation";
 import { sendGmail } from "@/lib/google/gmail";

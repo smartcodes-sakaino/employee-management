@@ -38,3 +38,6 @@ next-env.d.ts
 .vscode/*
 !.vscode/extensions.json
 .idea
+
+# ローカルの試験用DB（PGlite）
+/.pglite*/

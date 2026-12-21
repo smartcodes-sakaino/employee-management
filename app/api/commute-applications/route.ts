@@ -2,7 +2,7 @@ import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { appendRow } from "@/lib/google/sheets";
+import { appendRow } from "@/lib/db/table";
 import { getAcceptanceStatus, getCurrentMonth } from "@/lib/business/acceptance";
 import { hasSubmittedThisMonth } from "@/lib/business/commute";
 import { clearDraftAfterSubmit } from "@/lib/business/drafts";

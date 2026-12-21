@@ -1,4 +1,4 @@
-import { getRows } from "@/lib/google/sheets";
+import { getRows } from "@/lib/db/table";
 import { getCancelledIds } from "@/lib/business/cancellations";
 
 const SHEET = "通勤交通費申請";

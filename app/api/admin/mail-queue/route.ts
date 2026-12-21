@@ -3,7 +3,7 @@ import { requireAdminSession } from "@/lib/adminSession";
 import { getDashboardData } from "@/lib/business/aggregation";
 import { getCurrentMonth } from "@/lib/business/acceptance";
 import { buildTemplate } from "@/lib/business/mailTemplates";
-import { getRows } from "@/lib/google/sheets";
+import { getRows } from "@/lib/db/table";
 
 type NotificationRow = { 社員番号: string; 対象月: string; エラー種別: string };
 

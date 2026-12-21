@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/adminSession";
-import { appendRow, findRowNumber, updateRow } from "@/lib/google/sheets";
+import { appendRow, findRowNumber, updateRow } from "@/lib/db/table";
 
 export async function PUT(req: Request, context: { params: Promise<{ employeeId: string }> }) {
   const session = await requireAdminSession();

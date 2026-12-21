@@ -1,4 +1,4 @@
-import { appendRow, findRowNumberByMatch, getRows, updateRow } from "@/lib/google/sheets";
+import { appendRow, findRowNumberByMatch, getRows, updateRow } from "@/lib/db/table";
 
 const SHEET = "受付管理";
 /** 「対象月」列に現在の受付月そのものを保持する特別な行。申請種別列にこのキーを入れて管理する */

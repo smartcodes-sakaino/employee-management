@@ -1,4 +1,4 @@
-import { getRows } from "@/lib/google/sheets";
+import { getRows } from "@/lib/db/table";
 import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holidays";
 import { getCancelledIds } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
@@ -60,8 +60,8 @@ export type EmployeeAggregation = {
 };
 
 /**
- * 全社員分の当月集計を、シートを一度だけ読み込んでメモリ上で計算する。
- * (社員数分だけAPI呼び出しを繰り返すと遅くなる/レート制限にかかるため)
+ * 全社員分の当月集計を、テーブルを一度ずつ読み込んでメモリ上で計算する。
+ * (社員ごとに問い合わせを繰り返すと遅くなるため)
  */
 export async function getDashboardData(month: string): Promise<EmployeeAggregation[]> {
   const [

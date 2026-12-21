@@ -1,4 +1,4 @@
-import { appendRow, findRowNumber, getRows, replaceRows, updateRow } from "@/lib/google/sheets";
+import { appendRow, findRowNumber, getRows, replaceRows, updateRow } from "@/lib/db/table";
 import type { EmployeeCsvRow } from "@/lib/employeeCsv";
 
 /**
@@ -26,17 +26,13 @@ function today(): string {
 }
 
 /**
- * 数字だけの番号は、スプレッドシートに数値として解釈されると先頭の0が消える（"0012"→12）。
- * 先頭に ' を付けて文字として保存する（読み出すときは ' は付かない）。
+ * DBに書く形。番号は文字のまま保存されるので、"0012" の先頭の0も消えない。
+ * （シートだった頃は先頭に ' を付けて文字扱いにしていた。DBでは ' がそのまま残ってしまうので付けない。2026-12）
  */
-function asText(value: string): string {
-  return /^\d+$/.test(value) ? `'${value}` : value;
-}
-
 function toSheetRow(e: EmployeeRow) {
   return {
-    社員番号: asText(e.社員番号),
-    社員コード: asText(e.社員コード),
+    社員番号: e.社員番号,
+    社員コード: e.社員コード,
     氏名: e.氏名,
     メールアドレス: e.メールアドレス,
     ロール: e.ロール || "employee",

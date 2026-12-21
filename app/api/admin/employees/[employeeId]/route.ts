@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdminSession } from "@/lib/adminSession";
 import { listEmployees, setEmployeeActive } from "@/lib/business/employees";
-import { findRowNumber, updateRow } from "@/lib/google/sheets";
+import { findRowNumber, updateRow } from "@/lib/db/table";
 
 /**
  * 1人分の変更。{ role } で権限を、{ active } で在籍／退職扱いを切り替える。

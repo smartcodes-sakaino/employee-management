@@ -1,5 +1,5 @@
 /**
- * 「社員マスタ」タブに1名を登録するユーティリティ。
+ * 「社員マスタ」(DBの employees テーブル)に1名を登録するユーティリティ。
  *
  * 使い方:
  *   npx tsx scripts/add-employee.ts <社員番号> <社員コード> <氏名> <メールアドレス> [role=employee|admin]
@@ -8,7 +8,7 @@
  *   npx tsx scripts/add-employee.ts td240042 2442 境野巧己 t.sakaino@tcdigital.jp admin
  */
 import { loadEnvConfig } from "@next/env";
-import { appendRow, getRows } from "../lib/google/sheets";
+import { appendRow, getRows } from "../lib/db/table";
 
 loadEnvConfig(process.cwd());
 
@@ -41,7 +41,9 @@ async function main() {
   console.log(`${name}(${email})を ${finalRole} として登録しました。`);
 }
 
-main().catch((err) => {
-  console.error("登録に失敗しました:", err);
-  process.exit(1);
-});
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("登録に失敗しました:", err);
+    process.exit(1);
+  });

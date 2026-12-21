@@ -1,6 +1,6 @@
 import type { NextAuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-import { getRows } from "./google/sheets";
+import { getRows } from "./db/table";
 
 type EmployeeRow = {
   社員番号: string;

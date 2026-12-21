@@ -1,4 +1,4 @@
-import { appendRow, deleteRow, findRowNumberByMatch, getRows, updateRow } from "@/lib/google/sheets";
+import { appendRow, deleteRow, findRowNumberByMatch, getRows, updateRow } from "@/lib/db/table";
 
 /**
  * 申請の下書き。社員×申請種別×対象月で1行。入力途中の内容をJSONのまま保存する。

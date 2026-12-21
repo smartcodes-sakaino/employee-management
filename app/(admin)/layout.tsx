@@ -11,16 +11,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (session.user.role !== "admin") {
     redirect("/commute");
   }
-  const dbSheetUrl = process.env.SYSTEM_DB_SPREADSHEET_ID
-    ? `https://docs.google.com/spreadsheets/d/${process.env.SYSTEM_DB_SPREADSHEET_ID}/edit`
-    : undefined;
-
+  // 2026-12 にDBをPostgreSQLへ移したので、「DBスプレッドシートを開く」のリンクは出さない
+  // （古いシートを開いて直しても、アプリには反映されないため）
   return (
     <AppShell
       role={session.user.role}
       userName={session.user.name ?? ""}
       userEmail={session.user.email ?? ""}
-      dbSheetUrl={dbSheetUrl}
     >
       {children}
     </AppShell>

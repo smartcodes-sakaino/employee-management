@@ -1,4 +1,4 @@
-import { appendRow, deleteRow, findRowNumberByMatch, getRows } from "@/lib/google/sheets";
+import { appendRow, deleteRow, findRowNumberByMatch, getRows } from "@/lib/db/table";
 import { fetchAlertDaysFromSource } from "@/lib/business/wbgtAlerts";
 import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holidays";
 
