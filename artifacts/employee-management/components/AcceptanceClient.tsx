@@ -93,14 +93,14 @@ export function AcceptanceClient({
                 idx > 0 ? "border-t border-[var(--line)]" : ""
               }`}
             >
-              <strong className="text-[13.5px] text-[var(--ink)]">{TYPE_LABEL[type]}</strong>
+              <strong className="text-[15px] text-[var(--ink)]">{TYPE_LABEL[type]}</strong>
               <div className="flex gap-1">
                 {STATES.map((s) => (
                   <button
                     key={s.value}
                     type="button"
                     onClick={() => handleStatusChange(type, s.value)}
-                    className={`rounded-full border px-3.5 py-1.5 text-[12px] font-bold ${
+                    className={`rounded-full border px-3.5 py-1.5 text-[13px] font-bold ${
                       statuses[type] === s.value
                         ? s.value === "before"
                           ? "border-[var(--warn-bg)] bg-[var(--warn-bg)] text-[var(--warn-ink)]"
@@ -120,7 +120,7 @@ export function AcceptanceClient({
       </Card>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[60] rounded-[6px] bg-[var(--ink)] px-4 py-3 text-[13px] font-semibold text-[var(--bg)] shadow-xl">
+        <div className="fixed bottom-6 right-6 z-[60] rounded-[10px] bg-[var(--ink)] px-4 py-3 text-[14.5px] font-semibold text-[var(--bg)] shadow-xl">
           {toast}
         </div>
       )}

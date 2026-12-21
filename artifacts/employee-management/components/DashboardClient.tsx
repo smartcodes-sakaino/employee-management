@@ -145,7 +145,7 @@ export function DashboardClient({
 
       <Card>
         <form method="get" className="mb-4 flex flex-wrap items-center gap-2.5">
-          <span className="text-[12.5px] font-semibold text-[var(--ink-muted)]">表示する月</span>
+          <span className="text-[14px] font-semibold text-[var(--ink-muted)]">表示する月</span>
           <Select name="month" defaultValue={month} className="!w-[160px]">
             {monthOptions.map((o) => (
               <option key={o.value} value={o.value}>
@@ -154,19 +154,19 @@ export function DashboardClient({
               </option>
             ))}
           </Select>
-          <GhostButton type="submit" className="!px-3 !py-1.5 text-[12.5px]">
+          <GhostButton type="submit" className="!px-3 !py-1.5 text-[14px]">
             切り替える
           </GhostButton>
           {month !== currentMonth && (
-            <span className="text-[12px] text-[var(--warn-ink)]">
+            <span className="text-[13px] text-[var(--warn-ink)]">
               過去の月を表示中です（退職扱いの人も、この月に申請があれば表示されます）
             </span>
           )}
         </form>
-        <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">
+        <p className="mb-3 text-[14px] text-[var(--ink-muted)]">
           社員{total}名中 {submitted}名 提出済み({total - submitted}名 未提出)
         </p>
-        <p className="mb-4 text-[12.5px] text-[var(--ink-muted)]">
+        <p className="mb-4 text-[14px] text-[var(--ink-muted)]">
           白=正常、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員番号順です。
         </p>
 
@@ -174,7 +174,7 @@ export function DashboardClient({
           <PrimaryButton type="button" onClick={() => setExportOpen(true)}>
             社員リスト形式でエクスポート
           </PrimaryButton>
-          <span className="text-[12.5px] text-[var(--ink-muted)]">
+          <span className="text-[14px] text-[var(--ink-muted)]">
             絞り込みに関わらず、未提出の方も含めた社員全員分(社員番号順)を出力します。
           </span>
         </div>
@@ -185,7 +185,7 @@ export function DashboardClient({
               key={f}
               type="button"
               onClick={() => setFilter(f)}
-              className={`rounded-full border px-3.5 py-1.5 text-[12.5px] font-semibold ${
+              className={`rounded-full border px-3.5 py-1.5 text-[14px] font-semibold ${
                 filter === f
                   ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--bg)]"
                   : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink-muted)]"
@@ -197,15 +197,15 @@ export function DashboardClient({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-[14.5px]">
             <thead>
               <tr>
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className="border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]"
+                    className="border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[12.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]"
                   >
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 whitespace-nowrap">
                       {col.label}
                       {col.copy && (
                         <IconCopyButton
@@ -226,7 +226,7 @@ export function DashboardClient({
                     <td className="px-2.5 py-2.5">{r.no}</td>
                     <td className="px-2.5 py-2.5">
                       {r.name}
-                      {r.retired && <span className="ml-1.5 text-[11px] text-[var(--ink-faint)]">（退職扱い）</span>}
+                      {r.retired && <span className="ml-1.5 text-[12px] text-[var(--ink-faint)]">（退職扱い）</span>}
                     </td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
@@ -246,7 +246,7 @@ export function DashboardClient({
                         <Chip variant={r.specialNote ? "info" : "neutral"}>
                           {r.specialNote ? "特記あり" : "なし"}
                         </Chip>
-                        <GhostButton type="button" className="!px-2.5 !py-1 text-[12px]" onClick={() => openNoteModal(r)}>
+                        <GhostButton type="button" className="!px-2.5 !py-1 text-[13px]" onClick={() => openNoteModal(r)}>
                           編集
                         </GhostButton>
                       </div>
@@ -288,7 +288,7 @@ export function DashboardClient({
         hint="タブ区切り(TSV)形式です。承認者が管理するシートにそのまま貼り付けられます。未提出の方は空欄になります。"
         maxWidthClass="max-w-[660px]"
       >
-        <Textarea readOnly value={buildExportTSV()} className="mb-4 min-h-[280px] font-mono text-[12px] tabular-nums" />
+        <Textarea readOnly value={buildExportTSV()} className="mb-4 min-h-[280px] font-mono text-[13px] tabular-nums" />
         <div className="flex flex-wrap justify-end gap-2.5">
           <GhostButton type="button" onClick={() => setExportOpen(false)}>
             閉じる
@@ -303,7 +303,7 @@ export function DashboardClient({
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[60] rounded-[6px] bg-[var(--ink)] px-4 py-3 text-[13px] font-semibold text-[var(--bg)] shadow-xl">
+        <div className="fixed bottom-6 right-6 z-[60] rounded-[10px] bg-[var(--ink)] px-4 py-3 text-[14.5px] font-semibold text-[var(--bg)] shadow-xl">
           {toast}
         </div>
       )}

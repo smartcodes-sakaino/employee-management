@@ -71,7 +71,7 @@ export default async function SpecialPage({
         hint="間違えて登録したものは、開いて「取り消す」を押すと集計から外れます（記録は残り、戻すこともできます）。"
       >
         <form method="get" className="mb-4 flex flex-wrap items-end gap-2.5">
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             対象月
             <Select name="month" defaultValue={month} className="!w-[160px]">
               {monthOptions.map((o) => (
@@ -81,7 +81,7 @@ export default async function SpecialPage({
               ))}
             </Select>
           </label>
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             社員
             <Select name="employee" defaultValue={employee} className="!w-[220px]">
               <option value="">全員</option>

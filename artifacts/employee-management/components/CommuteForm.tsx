@@ -172,15 +172,15 @@ export function CommuteForm({
         <PageHeader eyebrow="COMMUTE" title={`${monthLabel(month)} 通勤交通費申請`} />
         <Card>
           <div className="mb-2.5 flex items-center gap-2.5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ok-bg)] px-2.5 py-1 text-[12px] font-bold text-[var(--ok-ink)]">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--ok-bg)] px-2.5 py-1 text-[13px] font-bold text-[var(--ok-ink)]">
               <span className="h-[7px] w-[7px] rounded-full bg-current" />
               申請済み
             </span>
-            <h2 className="text-[15px] font-bold text-[var(--ink)]">
+            <h2 className="text-[17px] font-bold text-[var(--ink)]">
               {monthLabel(month)} 通勤交通費申請
             </h2>
           </div>
-          <p className="text-[12.5px] text-[var(--ink-muted)]">
+          <p className="text-[14px] text-[var(--ink-muted)]">
             今月分は送信済みのため、再度の申請はできません。内容の修正が必要な場合は管理部にご連絡ください。
           </p>
         </Card>
@@ -288,26 +288,26 @@ export function CommuteForm({
               </Field>
             </FieldRow>
 
-            <p className="mb-1 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+            <p className="mb-1 text-[14px] font-semibold text-[var(--ink-muted)]">
               出勤日(カレンダー連携)
             </p>
-            <p className="mb-2 text-[12.5px] text-[var(--ink-muted)]">
+            <p className="mb-2 text-[14px] text-[var(--ink-muted)]">
               Googleカレンダーの「勤務場所」がオフィスになっている日を候補として取得できます。取得後も追加・削除・往復/片道の切替が可能です。
             </p>
             <GhostButton type="button" onClick={handleFetchCalendar} disabled={fetchingCalendar}>
               {fetchingCalendar ? "取得中…" : "カレンダーから出勤日を取得"}
             </GhostButton>
 
-            <div className="mt-3 flex min-h-[48px] flex-wrap gap-2 rounded-[6px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
+            <div className="mt-3 flex min-h-[48px] flex-wrap gap-2 rounded-[10px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
               {dates.length === 0 ? (
-                <span className="text-[12.5px] text-[var(--ink-muted)]">
+                <span className="text-[14px] text-[var(--ink-muted)]">
                   まだ日付がありません。上のボタンから取得するか、手動で追加してください。
                 </span>
               ) : (
                 dates.map((d) => (
                   <div
                     key={d.day}
-                    className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[12.5px]"
+                    className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[14px]"
                   >
                     <span>
                       {monthLabel(month)}
@@ -316,7 +316,7 @@ export function CommuteForm({
                     <button
                       type="button"
                       onClick={() => toggleDateType(d.day)}
-                      className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-soft-ink)]"
+                      className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[12px] font-bold text-[var(--accent-soft-ink)]"
                     >
                       {d.type === "round" ? "往復" : "片道"}
                     </button>
@@ -345,7 +345,7 @@ export function CommuteForm({
               <GhostButton type="button" onClick={addManualDay}>
                 + 日付を追加
               </GhostButton>
-              <span className="text-[12.5px] text-[var(--ink-muted)]">
+              <span className="text-[14px] text-[var(--ink-muted)]">
                 追加時は「往復」として登録されます。チップ内のボタンで片道に切替できます。
               </span>
             </div>

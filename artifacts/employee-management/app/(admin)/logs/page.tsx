@@ -38,7 +38,7 @@ export default async function LogsPage({
       />
       <Card>
         <form method="get" className="flex flex-wrap items-end gap-2.5">
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             対象月
             <Select name="month" defaultValue={month} className="!w-[160px]">
               {monthOptions.map((o) => (
@@ -48,7 +48,7 @@ export default async function LogsPage({
               ))}
             </Select>
           </label>
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             社員
             <Select name="employee" defaultValue={employee} className="!w-[220px]">
               <option value="">全員</option>
@@ -60,7 +60,7 @@ export default async function LogsPage({
               ))}
             </Select>
           </label>
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             種類
             <Select name="kind" defaultValue={kind ?? ""} className="!w-[160px]">
               <option value="">すべて</option>

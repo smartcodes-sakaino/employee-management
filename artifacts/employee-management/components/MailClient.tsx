@@ -73,7 +73,7 @@ export function MailClient({ initialQueue }: { month: string; initialQueue: Mail
         hint="1人ずつ内容を確認してからメールを送信します。文面は定型文をベースに送信前に編集できます。"
       >
         {queue.length === 0 ? (
-          <p className="text-[13px] text-[var(--ink-muted)]">現在、要確認の申請者はいません。</p>
+          <p className="text-[14.5px] text-[var(--ink-muted)]">現在、要確認の申請者はいません。</p>
         ) : (
           <div className="flex flex-col gap-2.5">
             {queue.map((item) => {
@@ -81,11 +81,11 @@ export function MailClient({ initialQueue }: { month: string; initialQueue: Mail
               return (
                 <div
                   key={item.no}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] p-4"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] p-4"
                 >
                   <div>
                     <div className="mb-1 flex items-center gap-2.5">
-                      <strong className="text-[14px] text-[var(--ink)]">{item.name}</strong>
+                      <strong className="text-[15.5px] text-[var(--ink)]">{item.name}</strong>
                       {meta && <Chip variant={meta.variant}>{meta.label}</Chip>}
                     </div>
                   </div>
@@ -107,15 +107,15 @@ export function MailClient({ initialQueue }: { month: string; initialQueue: Mail
 
       <Modal open={Boolean(target)} onClose={() => setTarget(null)} title="メール送信内容の確認" hint="送信前に文面を編集できます。">
         <div className="mb-3 flex flex-col gap-1.5">
-          <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">宛先</label>
+          <label className="text-[14px] font-semibold text-[var(--ink-muted)]">宛先</label>
           <TextInput readOnly value={target ? `${target.name} 様` : ""} />
         </div>
         <div className="mb-3 flex flex-col gap-1.5">
-          <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">件名</label>
+          <label className="text-[14px] font-semibold text-[var(--ink-muted)]">件名</label>
           <TextInput value={subject} onChange={(e) => setSubject(e.target.value)} />
         </div>
         <div className="mb-4 flex flex-col gap-1.5">
-          <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">本文</label>
+          <label className="text-[14px] font-semibold text-[var(--ink-muted)]">本文</label>
           <Textarea className="min-h-[150px]" value={body} onChange={(e) => setBody(e.target.value)} />
         </div>
         <div className="flex justify-end gap-2.5">
@@ -129,7 +129,7 @@ export function MailClient({ initialQueue }: { month: string; initialQueue: Mail
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[60] rounded-[6px] bg-[var(--ink)] px-4 py-3 text-[13px] font-semibold text-[var(--bg)] shadow-xl">
+        <div className="fixed bottom-6 right-6 z-[60] rounded-[10px] bg-[var(--ink)] px-4 py-3 text-[14.5px] font-semibold text-[var(--bg)] shadow-xl">
           {toast}
         </div>
       )}

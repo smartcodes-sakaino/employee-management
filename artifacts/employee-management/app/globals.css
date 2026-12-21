@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f6f5f1;
+  --bg: #f7f5f1;
   --surface: #ffffff;
-  --surface-2: #fbfaf7;
-  --ink: #1e2430;
-  --ink-muted: #5b6472;
-  --ink-faint: #8b93a0;
-  --accent: #0f6e63;
+  --surface-2: #faf9f6;
+  --ink: #232634;
+  --ink-muted: #5c6270;
+  --ink-faint: #868c99;
+  --accent: #0e8f80;
   --accent-ink: #ffffff;
-  --accent-soft: #dceeeb;
-  --accent-soft-ink: #0b4a42;
-  --line: #e2dfd6;
-  --line-strong: #cfcbbe;
+  --accent-soft: #dbf2ee;
+  --accent-soft-ink: #0a564d;
+  --line: #ebe7df;
+  --line-strong: #d8d3c8;
   --warn-bg: #fbefc9;
   --warn-ink: #7a5b06;
   --warn-dot: #e8b93b;
@@ -54,6 +54,41 @@
     --ok-ink: #9cc79b;
     --ok-dot: #5c8a5b;
   }
+}
+
+/*
+  画面ごとの色（2026-12-21 デザイン見直し 案2「メニューごとに色分け」）
+  data-sec を付けた要素の中では --accent 系がその画面の色になる。
+  ボタン・見出しの帯・選択中のメニューなどは --accent を使っているので、まとめて色が変わる。
+  --accent は白い文字を載せても読める濃さ、--accent-soft は淡い地、--accent-soft-ink は淡い地に載せる文字。
+*/
+[data-sec="commute"] { --accent: #2f6fdf; --accent-soft: #e5eefc; --accent-soft-ink: #1b4596; }
+[data-sec="trip"] { --accent: #d9661a; --accent-soft: #fdeadb; --accent-soft-ink: #8a3a07; }
+[data-sec="heat"] { --accent: #d63d6f; --accent-soft: #fce3eb; --accent-soft-ink: #8e1d44; }
+[data-sec="irregular"] { --accent: #7452d8; --accent-soft: #ece6fc; --accent-soft-ink: #452b9e; }
+[data-sec="mypage"] { --accent: #0e8f80; --accent-soft: #dbf2ee; --accent-soft-ink: #0a564d; }
+[data-sec="dashboard"] { --accent: #4a56c9; --accent-soft: #e6e8fa; --accent-soft-ink: #2c3483; }
+[data-sec="logs"] { --accent: #0a7fa0; --accent-soft: #dcf0f6; --accent-soft-ink: #0a4d61; }
+[data-sec="special"] { --accent: #b26b06; --accent-soft: #fbedd2; --accent-soft-ink: #6e4204; }
+[data-sec="mail"] { --accent: #d04a33; --accent-soft: #fbe4df; --accent-soft-ink: #882a1b; }
+[data-sec="heat-settings"] { --accent: #c23a66; --accent-soft: #fbe2ea; --accent-soft-ink: #82193c; }
+[data-sec="acceptance"] { --accent: #2a8a4e; --accent-soft: #def1e4; --accent-soft-ink: #185530; }
+[data-sec="employees"] { --accent: #8a4fc7; --accent-soft: #f0e5fa; --accent-soft-ink: #56297f; }
+
+@media (prefers-color-scheme: dark) {
+  [data-sec="commute"] { --accent: #7aa7f5; --accent-soft: #1b2c4a; --accent-soft-ink: #b9d0fa; }
+  [data-sec="trip"] { --accent: #f2a05f; --accent-soft: #3d2714; --accent-soft-ink: #f9cfa9; }
+  [data-sec="heat"] { --accent: #f07ea3; --accent-soft: #3f1b28; --accent-soft-ink: #f8bed1; }
+  [data-sec="irregular"] { --accent: #a891f0; --accent-soft: #2a2148; --accent-soft-ink: #d3c8f8; }
+  [data-sec="mypage"] { --accent: #4fc4b5; --accent-soft: #143632; --accent-soft-ink: #a4e3da; }
+  [data-sec="dashboard"] { --accent: #8f98ec; --accent-soft: #1f2347; --accent-soft-ink: #c8ccf6; }
+  [data-sec="logs"] { --accent: #5cbfdc; --accent-soft: #12313b; --accent-soft-ink: #a9def0; }
+  [data-sec="special"] { --accent: #e8ad50; --accent-soft: #3a2a10; --accent-soft-ink: #f4d59f; }
+  [data-sec="mail"] { --accent: #f08670; --accent-soft: #3d1e18; --accent-soft-ink: #f8c2b6; }
+  [data-sec="heat-settings"] { --accent: #ea7fa2; --accent-soft: #3c1a26; --accent-soft-ink: #f6bccf; }
+  [data-sec="acceptance"] { --accent: #6cc78f; --accent-soft: #163322; --accent-soft-ink: #b0e3c2; }
+  [data-sec="employees"] { --accent: #c099ec; --accent-soft: #2f1f42; --accent-soft-ink: #e0ccf7; }
+  [data-sec] { --accent-ink: #14181f; }
 }
 
 body {

@@ -107,7 +107,7 @@ export function AdjustmentForm({
       {error && <Banner variant="danger">{error}</Banner>}
       {done && <Banner variant="ok">{done}</Banner>}
       {prefill && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[6px] bg-[var(--surface-2)] px-3 py-2 text-[12.5px] text-[var(--ink-muted)]">
+        <div className="mb-3 flex flex-wrap items-center gap-2 rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-[14px] text-[var(--ink-muted)]">
           <span className="flex-1">
             {prefill.label} から移しました。対象月（どの月の集計に入れるか）を確かめて登録してください。
           </span>

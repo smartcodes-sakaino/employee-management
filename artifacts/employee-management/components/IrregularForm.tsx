@@ -198,20 +198,20 @@ export function IrregularForm() {
               {fetchingCalendar ? "取得中…" : "対象月のカレンダーから出勤日を取得"}
             </GhostButton>
 
-            <div className="mt-3 flex min-h-[48px] flex-wrap gap-2 rounded-[6px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
+            <div className="mt-3 flex min-h-[48px] flex-wrap gap-2 rounded-[10px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
               {dates.length === 0 ? (
-                <span className="text-[12.5px] text-[var(--ink-muted)]">まだ日付がありません。</span>
+                <span className="text-[14px] text-[var(--ink-muted)]">まだ日付がありません。</span>
               ) : (
                 dates.map((d) => (
                   <div
                     key={d.day}
-                    className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[12.5px]"
+                    className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[14px]"
                   >
                     <span>{d.day}日</span>
                     <button
                       type="button"
                       onClick={() => toggleDateType(d.day)}
-                      className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-bold text-[var(--accent-soft-ink)]"
+                      className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[12px] font-bold text-[var(--accent-soft-ink)]"
                     >
                       {d.type === "round" ? "往復" : "片道"}
                     </button>

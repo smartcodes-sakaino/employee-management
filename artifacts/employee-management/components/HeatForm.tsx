@@ -189,11 +189,11 @@ export function HeatForm({ month, status }: { month: string; status: AcceptanceS
         title="熱中症アラート利用日"
         hint="管理者が拠点ごとに設定した対象日から、該当する日を選択してください。通勤交通費の出勤日と突き合わせて確認されます。"
       >
-        <div className="flex min-h-[48px] flex-wrap gap-2 rounded-[6px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
+        <div className="flex min-h-[48px] flex-wrap gap-2 rounded-[10px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
           {loadingCandidates ? (
-            <span className="text-[12.5px] text-[var(--ink-muted)]">読み込み中…</span>
+            <span className="text-[14px] text-[var(--ink-muted)]">読み込み中…</span>
           ) : candidateDays.length === 0 ? (
-            <span className="text-[12.5px] text-[var(--ink-muted)]">
+            <span className="text-[14px] text-[var(--ink-muted)]">
               現在、{base}は管理者から対象日が設定されていません。
             </span>
           ) : (
@@ -204,7 +204,7 @@ export function HeatForm({ month, status }: { month: string; status: AcceptanceS
                   key={day}
                   type="button"
                   onClick={() => toggleDay(day)}
-                  className={`rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition ${
+                  className={`rounded-full border px-3 py-1.5 text-[14px] font-bold transition ${
                     selected
                       ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-soft-ink)]"
                       : "border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] text-[var(--ink-muted)]"

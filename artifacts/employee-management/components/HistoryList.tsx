@@ -45,7 +45,7 @@ export function HistoryList({
   onRestore?: (entry: HistoryEntry) => void;
 }) {
   if (entries.length === 0) {
-    return <p className="text-[13px] text-[var(--ink-muted)]">該当する申請はありません。</p>;
+    return <p className="text-[14.5px] text-[var(--ink-muted)]">該当する申請はありません。</p>;
   }
 
   const months = [...new Set(entries.map((e) => e.month))];
@@ -58,8 +58,8 @@ export function HistoryList({
         return (
           <section key={month}>
             <div className="mb-2 flex items-baseline justify-between border-b border-[var(--line)] pb-1.5">
-              <h3 className="text-[14px] font-bold text-[var(--ink)]">{formatMonthLabel(month)}</h3>
-              <span className="text-[12.5px] text-[var(--ink-muted)]">
+              <h3 className="text-[15.5px] font-bold text-[var(--ink)]">{formatMonthLabel(month)}</h3>
+              <span className="text-[14px] text-[var(--ink-muted)]">
                 {items.length}件／合計 {total.toLocaleString("ja-JP")}円（取り消し分を除く）
               </span>
             </div>
@@ -67,10 +67,10 @@ export function HistoryList({
               {items.map((e) => (
                 <li
                   key={`${e.kind}-${e.id}`}
-                  className={`rounded-[6px] border border-[var(--line)] ${e.cancelled ? "opacity-60" : ""}`}
+                  className={`rounded-[10px] border border-[var(--line)] ${e.cancelled ? "opacity-60" : ""}`}
                 >
                   <details>
-                    <summary className="flex cursor-pointer flex-wrap items-center gap-2.5 px-3 py-2.5 text-[13px]">
+                    <summary className="flex cursor-pointer flex-wrap items-center gap-2.5 px-3 py-2.5 text-[14.5px]">
                       <Chip variant={KIND_VARIANT[e.kind]}>{KIND_LABEL[e.kind]}</Chip>
                       {employeeNames && (
                         <span className="font-semibold text-[var(--ink)]">
@@ -83,11 +83,11 @@ export function HistoryList({
                         {e.amount === null ? "-" : `${e.amount < 0 ? "−" : ""}${Math.abs(e.amount).toLocaleString("ja-JP")}円`}
                       </span>
                       {e.submittedAt && (
-                        <span className="text-[11.5px] text-[var(--ink-faint)]">{formatDateTime(e.submittedAt)} {e.kind === "adjust" ? "登録" : "送信"}</span>
+                        <span className="text-[12.5px] text-[var(--ink-faint)]">{formatDateTime(e.submittedAt)} {e.kind === "adjust" ? "登録" : "送信"}</span>
                       )}
                     </summary>
                     <div className="border-t border-[var(--line)] bg-[var(--surface-2)] px-3 py-2.5">
-                      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[12.5px]">
+                      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[14px]">
                         {e.details.map((d) => (
                           <div key={d.label} className="contents">
                             <dt className="font-semibold text-[var(--ink-muted)]">{d.label}</dt>
@@ -110,7 +110,7 @@ export function HistoryList({
                             ? onRestore && (
                                 <GhostButton
                                   type="button"
-                                  className="!px-2.5 !py-1 text-[12px]"
+                                  className="!px-2.5 !py-1 text-[13px]"
                                   disabled={busyId === e.id}
                                   onClick={() => onRestore(e)}
                                 >
@@ -120,7 +120,7 @@ export function HistoryList({
                             : onCancel && (
                                 <GhostButton
                                   type="button"
-                                  className="!px-2.5 !py-1 text-[12px]"
+                                  className="!px-2.5 !py-1 text-[13px]"
                                   disabled={busyId === e.id}
                                   onClick={() => onCancel(e)}
                                 >

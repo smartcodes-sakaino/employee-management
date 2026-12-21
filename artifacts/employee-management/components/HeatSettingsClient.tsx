@@ -114,7 +114,7 @@ export function HeatSettingsClient({ month }: { month: string }) {
                 key={b}
                 type="button"
                 onClick={() => setBase(b)}
-                className={`rounded-full border px-4 py-1.5 text-[13px] font-bold ${
+                className={`rounded-full border px-4 py-1.5 text-[14.5px] font-bold ${
                   base === b
                     ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]"
                     : "border-[var(--line-strong)] bg-[var(--surface)] text-[var(--ink-muted)]"
@@ -129,7 +129,7 @@ export function HeatSettingsClient({ month }: { month: string }) {
           </PrimaryButton>
         </div>
 
-        <p className="mb-3 text-[12px] text-[var(--ink-faint)]">
+        <p className="mb-3 text-[13px] text-[var(--ink-faint)]">
           環境省 熱中症予防情報サイト(
           <a
             href="https://www.wbgt.env.go.jp/alert_record.php"
@@ -142,16 +142,16 @@ export function HeatSettingsClient({ month }: { month: string }) {
           )から、選択中の拠点・対象月に実際にアラートが発表された日を自動取得し、対象日に追加します。
         </p>
 
-        <div className="flex min-h-[48px] flex-wrap gap-2 rounded-[6px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
+        <div className="flex min-h-[48px] flex-wrap gap-2 rounded-[10px] border border-dashed border-[var(--line-strong)] bg-[var(--surface-2)] p-3">
           {loading ? (
-            <span className="text-[12.5px] text-[var(--ink-muted)]">読み込み中…</span>
+            <span className="text-[14px] text-[var(--ink-muted)]">読み込み中…</span>
           ) : days.length === 0 ? (
-            <span className="text-[12.5px] text-[var(--ink-muted)]">まだ対象日が設定されていません。</span>
+            <span className="text-[14px] text-[var(--ink-muted)]">まだ対象日が設定されていません。</span>
           ) : (
             days.map((day) => (
               <div
                 key={day}
-                className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[12.5px] tabular-nums"
+                className="flex items-center gap-1.5 rounded-full border border-[var(--line-strong)] bg-[var(--surface)] py-1 pl-3 pr-1.5 text-[14px] tabular-nums"
               >
                 <span>
                   {monthLabel(month)}

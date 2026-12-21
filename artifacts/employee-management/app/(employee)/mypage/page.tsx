@@ -27,7 +27,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
       />
       <Card>
         <form method="get" className="flex flex-wrap items-end gap-2.5">
-          <label className="flex flex-col gap-1.5 text-[12.5px] font-semibold text-[var(--ink-muted)]">
+          <label className="flex flex-col gap-1.5 text-[14px] font-semibold text-[var(--ink-muted)]">
             対象年
             <Select name="year" defaultValue={String(year)} className="!w-[140px]">
               {yearOptions.map((y) => (
@@ -44,7 +44,7 @@ export default async function MyPage({ searchParams }: { searchParams: Promise<{
         {employeeNo ? (
           <HistoryList entries={entries} />
         ) : (
-          <p className="text-[13px] text-[var(--ink-muted)]">
+          <p className="text-[14.5px] text-[var(--ink-muted)]">
             このアカウントは社員マスタに登録されていないため、申請履歴はありません。
           </p>
         )}

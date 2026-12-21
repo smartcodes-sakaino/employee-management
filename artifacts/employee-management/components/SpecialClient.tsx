@@ -73,7 +73,7 @@ export function SpecialClient({
     return (
       <li
         key={item.id}
-        className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--line)] px-1 py-2.5 text-[13px] last:border-none ${
+        className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--line)] px-1 py-2.5 text-[14.5px] last:border-none ${
           selected ? "bg-[var(--surface-2)]" : ""
         }`}
       >
@@ -87,7 +87,7 @@ export function SpecialClient({
           {item.note ? `／${item.note}` : ""}
         </span>
         <span className="whitespace-nowrap tabular-nums font-semibold">{item.amount.toLocaleString("ja-JP")}円</span>
-        <span className="whitespace-nowrap text-[11.5px] text-[var(--ink-faint)]">{formatDateTime(item.submittedAt)} 送信</span>
+        <span className="whitespace-nowrap text-[12.5px] text-[var(--ink-faint)]">{formatDateTime(item.submittedAt)} 送信</span>
         {item.handled ? (
           <Chip variant="ok">
             {monthLabel(item.handled.month)}の集計に登録済み（{item.handled.amount.toLocaleString("ja-JP")}円）
@@ -95,7 +95,7 @@ export function SpecialClient({
         ) : (
           <GhostButton
             type="button"
-            className="whitespace-nowrap !px-2.5 !py-1 text-[12px]"
+            className="whitespace-nowrap !px-2.5 !py-1 text-[13px]"
             onClick={() => moveToForm(item)}
           >
             {selected ? "フォームに移しました" : "フォームに移す"}
@@ -112,7 +112,7 @@ export function SpecialClient({
         hint="通常の申請に間に合わなかった社員が出した申請です。内容を確かめて「フォームに移す」を押し、どの月の集計に入れるかを決めて登録してください。登録すると「登録済み」になり、同じ申請を二重に登録することはできません。"
       >
         {pending.length === 0 ? (
-          <p className="text-[13px] text-[var(--ink-muted)]">未対応のイレギュラー申請はありません。</p>
+          <p className="text-[14.5px] text-[var(--ink-muted)]">未対応のイレギュラー申請はありません。</p>
         ) : (
           <ul>{pending.map(renderItem)}</ul>
         )}
@@ -120,7 +120,7 @@ export function SpecialClient({
           <div className="mt-3">
             <button
               type="button"
-              className="text-[12.5px] font-semibold text-[var(--ink-muted)] underline"
+              className="text-[14px] font-semibold text-[var(--ink-muted)] underline"
               onClick={() => setShowHandled(!showHandled)}
             >
               {showHandled ? "登録済みを隠す" : `登録済みも表示する（${handled.length}件）`}

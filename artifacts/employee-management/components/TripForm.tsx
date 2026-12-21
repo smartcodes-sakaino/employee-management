@@ -154,15 +154,15 @@ export function TripForm({
           {rows.map((row, idx) => (
             <div
               key={row.id}
-              className="rounded-[6px] border border-[var(--line)] bg-[var(--surface-2)] p-4"
+              className="rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] p-4"
             >
               <div className="mb-2.5 flex items-center justify-between">
-                <span className="text-[12px] font-bold text-[var(--ink-faint)]">明細 {idx + 1}</span>
+                <span className="text-[13px] font-bold text-[var(--ink-faint)]">明細 {idx + 1}</span>
                 {rows.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeRow(row.id)}
-                    className="rounded-[6px] border border-[var(--danger-bg)] px-2.5 py-1 text-[12.5px] font-bold text-[var(--danger-dot)] hover:bg-[var(--danger-bg)]"
+                    className="rounded-[10px] border border-[var(--danger-bg)] px-2.5 py-1 text-[14px] font-bold text-[var(--danger-dot)] hover:bg-[var(--danger-bg)]"
                   >
                     この行を削除
                   </button>
@@ -171,7 +171,7 @@ export function TripForm({
 
               <div className="grid grid-cols-2 gap-3.5 md:grid-cols-4">
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">日付</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">日付</label>
                   <TextInput
                     type="date"
                     value={row.date}
@@ -179,7 +179,7 @@ export function TripForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">行先</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">行先</label>
                   <TextInput
                     placeholder="例：秋葉原"
                     value={row.destination}
@@ -187,7 +187,7 @@ export function TripForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">用件</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">用件</label>
                   <TextInput
                     placeholder="例：来客対応"
                     value={row.purpose}
@@ -195,7 +195,7 @@ export function TripForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">交通機関</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">交通機関</label>
                   <Select
                     value={row.transportation}
                     onChange={(e) => updateRow(row.id, { transportation: e.target.value })}
@@ -207,7 +207,7 @@ export function TripForm({
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">出発地</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">出発地</label>
                   <TextInput
                     placeholder="例：渋谷"
                     value={row.departure}
@@ -215,7 +215,7 @@ export function TripForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">到着地</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">到着地</label>
                   <TextInput
                     placeholder="例：秋葉原"
                     value={row.arrival}
@@ -223,7 +223,7 @@ export function TripForm({
                   />
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">片道/往復</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">片道/往復</label>
                   <Select
                     value={row.tripType}
                     onChange={(e) => updateRow(row.id, { tripType: e.target.value as "one" | "round" })}
@@ -233,7 +233,7 @@ export function TripForm({
                   </Select>
                 </div>
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">利用料金</label>
+                  <label className="text-[14px] font-semibold text-[var(--ink-muted)]">利用料金</label>
                   <TextInput
                     type="number"
                     placeholder="例：420"
@@ -244,7 +244,7 @@ export function TripForm({
               </div>
 
               {row.transportation === "バス" && (
-                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-[6px] bg-[var(--info-bg)] px-3 py-2.5 text-[12.5px] text-[var(--info-ink)]">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-[10px] bg-[var(--info-bg)] px-3 py-2.5 text-[14px] text-[var(--info-ink)]">
                   <span>
                     会社規定によりバスは熱中症アラート時のみ利用可能です。今回の利用は熱中症アラートに該当しますか？該当する場合、この明細は外出交通費ではなく熱中症アラートとして集計されます。
                   </span>

@@ -16,8 +16,8 @@ export function PlaceholderScreen({
     <>
       <PageHeader eyebrow={eyebrow} title={title} subtitle={subtitle} />
       <Card>
-        <p className="text-[13px] text-[var(--ink-muted)]">{description}</p>
-        <p className="mt-2 text-[12px] text-[var(--ink-faint)]">
+        <p className="text-[14.5px] text-[var(--ink-muted)]">{description}</p>
+        <p className="mt-2 text-[13px] text-[var(--ink-faint)]">
           この画面は次の実装フェーズで対応予定です。仕様は機能設計書・画面設計書を参照してください。
         </p>
       </Card>

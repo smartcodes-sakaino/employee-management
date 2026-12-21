@@ -10,9 +10,9 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <div className="mb-4 rounded-[10px] border border-[var(--line)] bg-[var(--surface)] p-5 shadow-sm">
-      {title ? <h2 className="mb-1 text-[15px] font-bold text-[var(--ink)]">{title}</h2> : null}
-      {hint ? <p className="mb-4 text-[12.5px] text-[var(--ink-muted)]">{hint}</p> : null}
+    <div className="mb-5 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6 shadow-[0_2px_10px_rgba(40,32,20,0.05)]">
+      {title ? <h2 className="mb-1 flex items-center gap-2 text-[17px] font-bold text-[var(--ink)]"><span className="h-[18px] w-[5px] flex-none rounded-full bg-[var(--accent)]" aria-hidden="true" />{title}</h2> : null}
+      {hint ? <p className="mb-4 text-[14px] text-[var(--ink-muted)]">{hint}</p> : null}
       {children}
     </div>
   );
@@ -33,14 +33,14 @@ export function Field({
 }) {
   return (
     <div className={`flex flex-col gap-1.5 ${span2 ? "col-span-2" : ""}`}>
-      <label className="text-[12.5px] font-semibold text-[var(--ink-muted)]">{label}</label>
+      <label className="text-[14px] font-semibold text-[var(--ink-muted)]">{label}</label>
       {children}
     </div>
   );
 }
 
 const inputClass =
-  "w-full rounded-[6px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-2.5 py-2 text-[14px] text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
+  "w-full rounded-[12px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-3 py-2.5 transition-colors hover:border-[var(--accent)] focus-visible:bg-[var(--surface)] text-[15.5px] text-[var(--ink)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--accent)]";
 
 export function TextInput(props: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${inputClass} ${props.className ?? ""}`} />;
@@ -58,7 +58,7 @@ export function RadioLabel(props: LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
       {...props}
-      className={`flex items-center gap-1.5 text-[13.5px] font-medium text-[var(--ink)] ${props.className ?? ""}`}
+      className={`flex items-center gap-1.5 text-[15px] font-medium text-[var(--ink)] ${props.className ?? ""}`}
     />
   );
 }
@@ -67,7 +67,7 @@ export function PrimaryButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className={`rounded-[6px] bg-[var(--accent)] px-4 py-2.5 text-[13.5px] font-bold text-[var(--accent-ink)] transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`whitespace-nowrap rounded-full bg-[var(--accent)] px-6 py-2.5 text-[15px] font-bold text-[var(--accent-ink)] shadow-[0_3px_10px_-3px_var(--accent)] transition hover:-translate-y-px hover:brightness-110 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-45 ${
         props.className ?? ""
       }`}
     />
@@ -78,7 +78,7 @@ export function GhostButton(props: ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
       {...props}
-      className={`rounded-[6px] border border-[var(--line-strong)] bg-transparent px-4 py-2.5 text-[13.5px] font-bold text-[var(--ink)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-45 ${
+      className={`whitespace-nowrap rounded-full border border-[var(--line-strong)] bg-[var(--surface)] px-5 py-2.5 text-[15px] font-bold text-[var(--ink)] transition hover:bg-[var(--surface-2)] disabled:cursor-not-allowed disabled:opacity-45 ${
         props.className ?? ""
       }`}
     />
@@ -97,7 +97,7 @@ const bannerVariantClass: Record<BannerVariant, string> = {
 export function Banner({ variant, children }: { variant: BannerVariant; children: ReactNode }) {
   return (
     <div
-      className={`mb-4 flex items-center gap-2.5 rounded-[6px] px-3.5 py-2.5 text-[13px] font-semibold ${bannerVariantClass[variant]}`}
+      className={`mb-4 flex items-center gap-2.5 rounded-[14px] px-4 py-3 text-[14.5px] font-semibold ${bannerVariantClass[variant]}`}
     >
       <span className="h-2 w-2 flex-none rounded-full bg-current" />
       {children}
@@ -127,13 +127,13 @@ export function Modal({
       onClick={onClose}
     >
       <div
-        className={`max-h-[88vh] w-full overflow-y-auto rounded-[10px] bg-[var(--surface)] p-6 shadow-2xl ${
+        className={`max-h-[88vh] w-full overflow-y-auto rounded-[22px] bg-[var(--surface)] p-7 shadow-2xl ${
           maxWidthClass ?? "max-w-[520px]"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="mb-1 text-[16px] font-bold text-[var(--ink)]">{title}</h3>
-        {hint ? <p className="mb-4 text-[12.5px] text-[var(--ink-muted)]">{hint}</p> : null}
+        <h3 className="mb-1 text-[18px] font-bold text-[var(--ink)]">{title}</h3>
+        {hint ? <p className="mb-4 text-[14px] text-[var(--ink-muted)]">{hint}</p> : null}
         {children}
       </div>
     </div>
@@ -162,7 +162,7 @@ export function Chip({ variant, children }: { variant: BannerVariant | "neutral"
       ? "bg-[var(--surface-2)] text-[var(--ink-muted)] border border-[var(--line)]"
       : bannerVariantClass[variant];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-bold ${cls}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[13px] font-bold ${cls}`}>
       <span className="h-[7px] w-[7px] flex-none rounded-full bg-current" />
       {children}
     </span>

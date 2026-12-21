@@ -31,16 +31,16 @@ type AddForm = { 社員番号: string; 姓: string; 名: string; メールアド
 const EMPTY_FORM: AddForm = { 社員番号: "", 姓: "", 名: "", メールアドレス: "" };
 
 const thClass =
-  "border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[11.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]";
+  "border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[12.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]";
 
 function PlanList({ title, items }: { title: string; items: string[] }) {
   if (items.length === 0) return null;
   return (
     <div className="mb-3">
-      <p className="mb-1 text-[13px] font-bold text-[var(--ink)]">
+      <p className="mb-1 text-[14.5px] font-bold text-[var(--ink)]">
         {title}（{items.length}人）
       </p>
-      <ul className="max-h-[140px] overflow-y-auto rounded-[6px] bg-[var(--surface-2)] px-3 py-2 text-[12.5px] text-[var(--ink-muted)]">
+      <ul className="max-h-[140px] overflow-y-auto rounded-[10px] bg-[var(--surface-2)] px-3 py-2 text-[14px] text-[var(--ink-muted)]">
         {items.map((t) => (
           <li key={t}>{t}</li>
         ))}
@@ -251,7 +251,7 @@ export function EmployeesClient({
               <Chip variant={e.ロール === "admin" ? "info" : "neutral"}>
                 {e.ロール === "admin" ? "管理者" : "一般社員"}
               </Chip>
-              <span className="text-[11.5px] text-[var(--ink-faint)]">(自分自身は変更不可)</span>
+              <span className="text-[12.5px] text-[var(--ink-faint)]">(自分自身は変更不可)</span>
             </div>
           ) : (
             <Select
@@ -269,7 +269,7 @@ export function EmployeesClient({
           {!isSelf && (
             <GhostButton
               type="button"
-              className="whitespace-nowrap !px-2.5 !py-1 text-[12px]"
+              className="whitespace-nowrap !px-2.5 !py-1 text-[13px]"
               disabled={busy}
               onClick={() => changeActive(e, Boolean(e.退職日))}
             >
@@ -284,7 +284,7 @@ export function EmployeesClient({
   function renderTable(rows: EmployeeRow[]) {
     return (
       <div className="overflow-x-auto">
-        <table className="w-full border-collapse text-[13px]">
+        <table className="w-full border-collapse text-[14.5px]">
           <thead>
             <tr>
               {["社員番号", "氏名", "メールアドレス", "権限", ""].map((h) => (
@@ -314,7 +314,7 @@ export function EmployeesClient({
       >
         {csvError && <Banner variant="danger">{csvError}</Banner>}
         <div className="flex flex-wrap items-center gap-2.5">
-          <label className="cursor-pointer rounded-[6px] border border-[var(--line-strong)] px-4 py-2.5 text-[13.5px] font-bold text-[var(--ink)] hover:bg-[var(--surface-2)]">
+          <label className="cursor-pointer rounded-[10px] border border-[var(--line-strong)] px-4 py-2.5 text-[15px] font-bold text-[var(--ink)] hover:bg-[var(--surface-2)]">
             ファイルを選ぶ（.xlsx / .csv）
             <input
               type="file"
@@ -326,11 +326,11 @@ export function EmployeesClient({
           <GhostButton type="button" onClick={() => setAddOpen(true)}>
             + 1人ずつ登録する
           </GhostButton>
-          {importing && <span className="text-[12.5px] text-[var(--ink-muted)]">確認中…</span>}
+          {importing && <span className="text-[14px] text-[var(--ink-muted)]">確認中…</span>}
         </div>
 
         {plan && (
-          <div className="mt-4 rounded-[8px] border border-[var(--line)] p-4">
+          <div className="mt-4 rounded-[12px] border border-[var(--line)] p-4">
             {plan.errors.length > 0 ? (
               <>
                 <Banner variant="danger">ファイルに直すところがあるため、取り込めません</Banner>
@@ -363,11 +363,11 @@ export function EmployeesClient({
                   items={skipped.map((s) => `${s.line}行目 ${s.employeeNo ? `${s.employeeNo} ` : ""}${s.name}：${s.reason}`)}
                 />
                 {plan.keptSkipped.length > 0 && (
-                  <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">
+                  <p className="mb-3 text-[14px] text-[var(--ink-muted)]">
                     上のうち社員マスタにいる {plan.keptSkipped.map((e) => e.氏名).join("、")} さんは、退職扱いにせずそのままにします
                   </p>
                 )}
-                <p className="mb-3 text-[12.5px] text-[var(--ink-muted)]">変更なし：{plan.unchangedCount}人</p>
+                <p className="mb-3 text-[14px] text-[var(--ink-muted)]">変更なし：{plan.unchangedCount}人</p>
                 <div className="flex justify-end gap-2.5">
                   <GhostButton
                     type="button"
@@ -449,7 +449,7 @@ export function EmployeesClient({
       </Modal>
 
       {toast && (
-        <div className="fixed bottom-6 right-6 z-[60] rounded-[6px] bg-[var(--ink)] px-4 py-3 text-[13px] font-semibold text-[var(--bg)] shadow-xl">
+        <div className="fixed bottom-6 right-6 z-[60] rounded-[10px] bg-[var(--ink)] px-4 py-3 text-[14.5px] font-semibold text-[var(--bg)] shadow-xl">
           {toast}
         </div>
       )}

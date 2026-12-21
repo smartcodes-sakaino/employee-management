@@ -13,7 +13,7 @@ export function IrregularTabs() {
   ];
   return (
     <>
-      <div className="mb-4 inline-flex rounded-[8px] border border-[var(--line)] bg-[var(--surface-2)] p-1" role="tablist">
+      <div className="mb-4 inline-flex rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] p-1" role="tablist">
         {tabs.map((t) => (
           <button
             key={t.key}
@@ -21,7 +21,7 @@ export function IrregularTabs() {
             role="tab"
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
-            className={`rounded-[6px] px-4 py-1.5 text-[13px] font-bold ${
+            className={`rounded-[10px] px-4 py-1.5 text-[14.5px] font-bold ${
               tab === t.key ? "bg-[var(--surface)] text-[var(--ink)] shadow-sm" : "text-[var(--ink-muted)]"
             }`}
           >
