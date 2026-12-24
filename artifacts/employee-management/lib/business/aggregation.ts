@@ -162,7 +162,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         tripStatus = hasHoliday ? "holiday" : "ok";
       }
 
-      const heatApp = heatApps.find((a) => a.社員番号 === emp.社員番号 && a.対象月 === month);
+      // 同じ月に2回送られたときは、あとの申請だけを使う（getRows は登録した順に返す）
+      const heatApp = heatApps.filter((a) => a.社員番号 === emp.社員番号 && a.対象月 === month).at(-1);
       const transferredTrips = tripEntries.filter(
         (e) => e.社員番号 === emp.社員番号 && e.対象月 === month && e.熱中症アラート振替 === "TRUE"
       );
@@ -184,7 +185,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         const workedDays = new Set(
           commuteApp ? commuteDates.filter((d) => d.申請ID === commuteApp.申請ID).map((d) => Number(d.日)) : []
         );
-        const mismatch = heatUsedDays.some((d) => !workedDays.has(d));
+        // 定期券の人は出勤日を入力しないので、突き合わせの対象にしない
+        const mismatch = commuteStatus !== "pass" && heatUsedDays.some((d) => !workedDays.has(d));
         heatStatus = mismatch ? "heatMismatch" : "ok";
       }
 

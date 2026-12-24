@@ -174,6 +174,60 @@ async function main() {
   check("取り消しを戻せる", await restoreApplication("app-1"));
   check("戻すと記録が消える", (await getCancelledIds()).size === 0);
 
+  console.log("熱中症アラートの集計");
+  const HEAT_MONTH = "2026-08";
+  const heatStaff = [
+    { no: "heat1", pass: false, commuteDays: [3, 4] },
+    { no: "heat2", pass: true, commuteDays: [] },
+    { no: "heat3", pass: false, commuteDays: [3] },
+  ];
+  for (const s of heatStaff) {
+    await appendRow("社員マスタ", {
+      社員番号: s.no,
+      社員コード: "",
+      氏名: `試験 ${s.no}`,
+      メールアドレス: `${s.no}@${domain}`,
+      ロール: "employee",
+      退職日: "",
+    });
+    await appendRow("通勤交通費申請", {
+      申請ID: `commute-${s.no}`,
+      社員番号: s.no,
+      対象月: HEAT_MONTH,
+      定期券利用: s.pass,
+      定期代: s.pass ? 10000 : "",
+      片道単価: s.pass ? "" : 200,
+      イレギュラー区分: false,
+    });
+    await appendRows(
+      "通勤交通費申請_出勤日",
+      s.commuteDays.map((日) => ({ 申請ID: `commute-${s.no}`, 日, 種別: "round" }))
+    );
+  }
+  const sendHeat = async (id: string, no: string, fee: number, days: number[]) => {
+    await appendRow("熱中症アラート申請", {
+      申請ID: id,
+      社員番号: no,
+      対象月: HEAT_MONTH,
+      拠点: "東京",
+      "自宅~最寄り駅料金": fee,
+      "最寄り駅~オフィス料金": 0,
+    });
+    await appendRows("熱中症アラート申請_利用日", days.map((日) => ({ 申請ID: id, 日 })));
+  };
+  const heatOf = async (no: string) => (await getDashboardData(HEAT_MONTH)).find((d) => d.no === no);
+  await sendHeat("heat-1a", "heat1", 100, [3]);
+  await sendHeat("heat-1b", "heat1", 300, [3, 4]);
+  await sendHeat("heat-2", "heat2", 500, [3]);
+  await sendHeat("heat-3", "heat3", 100, [3, 5]);
+  const h1 = await heatOf("heat1");
+  check("2回送ると、あとの申請だけで計算する", h1?.heat === 600 && h1.status === "ok", JSON.stringify(h1));
+  await cancelApplication({ kind: "heat", targetId: "heat-1b", employeeNo: "heat1", month: HEAT_MONTH, reason: "試験", by: "test" });
+  check("あとの申請を取り消すと、前の申請に戻る", (await heatOf("heat1"))?.heat === 100);
+  const h2 = await heatOf("heat2");
+  check("定期券の人は不整合にならず、金額は入る", h2?.status === "pass" && h2.heat === 500 && h2.commute === 10000, JSON.stringify(h2));
+  check("定期券でない人の、出勤日にない利用日は不整合", (await heatOf("heat3"))?.status === "heatMismatch");
+
   console.log("熱中症アラート対象日");
   await addTargetDay("東京", MONTH, 5, "test");
   await addTargetDay("東京", MONTH, 3, "test");
