@@ -388,6 +388,7 @@ export function CommuteForm({
         />
       </Card>
 
+      {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         <GhostButton
           type="button"

@@ -1,6 +1,7 @@
 import { getRows } from "@/lib/db/table";
 import { listCancellations, type CancelKind, type Cancellation } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
+import { commuteFareTotal } from "@/lib/business/fare";
 
 /**
  * 申請の履歴を、種類（通勤・イレギュラー・外出・熱中症）をそろえた形で読み出す。
@@ -41,6 +42,9 @@ type CommuteAppRow = Record<string, string> & {
   定期券利用: string;
   定期代: string;
   片道単価: string;
+  運賃改定有無: string;
+  変更後料金: string;
+  運賃変更日: string;
   イレギュラー区分: string;
   送信日時: string;
 };
@@ -106,10 +110,8 @@ export async function loadHistory(filter: HistoryFilter): Promise<HistoryEntry[]
 
     const usePass = a.定期券利用 === "TRUE";
     const dates = commuteDates.filter((d) => d.申請ID === a.申請ID);
-    const oneWay = dates.filter((d) => d.種別 === "one").length;
-    const round = dates.filter((d) => d.種別 === "round").length;
     const fee = num(a.片道単価);
-    const amount = usePass ? num(a.定期代) : fee * oneWay + fee * 2 * round;
+    const amount = usePass ? num(a.定期代) : commuteFareTotal(a, dates);
     const dayList = dates
       .map((d) => `${d.日}日${d.種別 === "one" ? "(片)" : ""}`)
       .join("、");

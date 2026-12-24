@@ -55,18 +55,18 @@ export async function POST(req: Request) {
   if (entries.length === 0) {
     return NextResponse.json({ error: "明細を1件以上入力してください" }, { status: 400 });
   }
-  if (irregular) {
-    const today = new Date().toISOString().slice(0, 10);
-    for (const entry of entries) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? "")) {
-        return NextResponse.json({ error: "日付を入れてください" }, { status: 400 });
-      }
-      if (entry.date > today) {
-        return NextResponse.json({ error: "先の日付はイレギュラー申請できません" }, { status: 400 });
-      }
-      if (!(Number(entry.fee) > 0)) {
-        return NextResponse.json({ error: "利用料金を入れてください" }, { status: 400 });
-      }
+  // 日付が空だと、どの月の集計にも申請ログにも出ない申請になるので、ここで止める
+  const today = new Date().toISOString().slice(0, 10);
+  for (const [i, entry] of entries.entries()) {
+    const nth = entries.length > 1 ? `${i + 1}件目の` : "";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.date ?? "")) {
+      return NextResponse.json({ error: `${nth}日付を入れてください` }, { status: 400 });
+    }
+    if (irregular && entry.date > today) {
+      return NextResponse.json({ error: "先の日付はイレギュラー申請できません" }, { status: 400 });
+    }
+    if (!(Number(entry.fee) > 0)) {
+      return NextResponse.json({ error: `${nth}利用料金を入れてください` }, { status: 400 });
     }
   }
 

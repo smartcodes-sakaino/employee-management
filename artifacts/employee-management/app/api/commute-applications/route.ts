@@ -38,6 +38,25 @@ type SubmitBody = {
   dates?: { day: number; type: "round" | "one" }[];
 };
 
+/** 料金の入れ忘れを止める。車・自転車は交通費がかからないことがあるので、0と入れれば送れる */
+function checkFees(body: SubmitBody): string | null {
+  if (body.useCommuterPass) {
+    return Number(body.commuterPassFee) > 0 ? null : "定期代を入れてください";
+  }
+  const zeroOk = body.transportation === "車" || body.transportation === "自転車";
+  const filled = (fee?: number | null) => fee != null && (Number(fee) > 0 || (zeroOk && Number(fee) === 0));
+  if (!filled(body.oneWayFee)) {
+    return zeroOk ? "片道の利用料金を入れてください（かからないときは0）" : "片道の利用料金を入れてください";
+  }
+  if (body.fareChanged) {
+    if (!filled(body.newFee)) return "運賃改定の「変更後の利用料金」を入れてください";
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(body.fareChangeDate ?? "")) {
+      return "運賃改定の「運賃が変化した日付」を入れてください";
+    }
+  }
+  return null;
+}
+
 export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
   if (!session) {
@@ -53,6 +72,11 @@ export async function POST(req: Request) {
   }
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
     return NextResponse.json({ error: "対象月の形式が正しくありません" }, { status: 400 });
+  }
+
+  const inputError = checkFees(body);
+  if (inputError) {
+    return NextResponse.json({ error: inputError }, { status: 400 });
   }
 
   if (!isIrregular) {

@@ -253,6 +253,7 @@ export function IrregularForm() {
         />
       </Card>
 
+      {errorMessage && <Banner variant="danger">{errorMessage}</Banner>}
       <div className="flex flex-wrap items-center justify-end gap-2.5">
         <PrimaryButton type="button" onClick={handleSubmit} disabled={submitting}>
           {submitting ? "送信中…" : "イレギュラー申請を送信する"}

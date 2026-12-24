@@ -25,6 +25,7 @@ import { deleteDraft, getDraft, saveDraft } from "../lib/business/drafts";
 import { addEmployee, applyImport, listEmployees, setEmployeeActive } from "../lib/business/employees";
 import { addTargetDay, getTargetDays, removeTargetDay } from "../lib/business/heatTargetDates";
 import { loadHistory } from "../lib/business/history";
+import { commuteFareTotal } from "../lib/business/fare";
 
 let passed = 0;
 const failures: string[] = [];
@@ -148,6 +149,20 @@ async function main() {
 
   const history = await loadHistory({ employeeNo: "0012", year: "2026" });
   check("マイページの履歴に出る", history.some((h) => h.kind === "commute"), history.map((h) => h.kind).join(","));
+
+  console.log("運賃改定");
+  const days = [
+    { 日: "9", 種別: "round" },
+    { 日: "10", 種別: "round" },
+    { 日: "11", 種別: "one" },
+  ];
+  const fare = { 対象月: "2026-12", 片道単価: "200", 運賃改定有無: "TRUE", 変更後料金: "250", 運賃変更日: "2026-12-10" };
+  check("変更日から新しい料金になる", commuteFareTotal(fare, days) === 400 + 500 + 250);
+  check("改定なしは元の料金", commuteFareTotal({ ...fare, 運賃改定有無: "FALSE" }, days) === 1000);
+  check("前の月に変わっていれば全部新しい料金", commuteFareTotal({ ...fare, 運賃変更日: "2026-11-20" }, days) === 1250);
+  check("次の月に変わるなら全部元の料金", commuteFareTotal({ ...fare, 運賃変更日: "2027-01-05" }, days) === 1000);
+  check("変更後の料金か日付が空なら元の料金", commuteFareTotal({ ...fare, 変更後料金: "" }, days) === 1000 &&
+    commuteFareTotal({ ...fare, 運賃変更日: "" }, days) === 1000);
 
   console.log("取り消し");
   await cancelApplication({ kind: "commute", targetId: "app-1", employeeNo: "0012", month: MONTH, reason: "試験", by: "test" });

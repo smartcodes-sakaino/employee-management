@@ -2,6 +2,7 @@ import { getRows } from "@/lib/db/table";
 import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holidays";
 import { getCancelledIds } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
+import { commuteFareTotal } from "@/lib/business/fare";
 
 type EmployeeRow = {
   社員番号: string;
@@ -18,6 +19,9 @@ type CommuteAppRow = {
   定期券利用: string;
   定期代: string;
   片道単価: string;
+  運賃改定有無: string;
+  変更後料金: string;
+  運賃変更日: string;
   イレギュラー区分: string;
 };
 type CommuteDateRow = { 申請ID: string; 日: string; 種別: string };
@@ -132,8 +136,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
             commuteAmount = null;
             commuteStatus = "duplicate";
           } else {
-            const fee = Number(commuteApp.片道単価) || 0;
-            commuteAmount = fee * oneWayDays.length + fee * 2 * roundDays.length;
+            commuteAmount = commuteFareTotal(commuteApp, myDates);
             const hasHoliday = [...oneWayDays, ...roundDays].some((d) =>
               isHolidayDate(year, m, d, nonWorkingDates)
             );
