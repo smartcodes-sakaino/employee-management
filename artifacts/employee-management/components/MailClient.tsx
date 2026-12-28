@@ -116,7 +116,7 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
 
       <Card
         title="要確認の申請者"
-        hint="文面は送信前に編集できます。確かめ終わったら「確認済みにする」を押すと、この一覧から消えます。"
+        hint="文面は送信前に編集できます。確かめ終わったら「確認済みにする」を押すと、この一覧から消えます。日付重複だけは、出し直しが必要です。"
       >
         {openItems.length === 0 ? (
           <p className="text-[14.5px] text-[var(--ink-muted)]">現在、要確認の申請者はいません。</p>
@@ -142,7 +142,7 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
                         `　／　最後の送信：${formatAt(item.sentAt)}${item.sentCount > 1 ? `（${item.sentCount}回目）` : ""}`}
                     </p>
                     {!item.confirmable && (
-                      <p className="mt-1 text-[13px] text-[var(--ink-muted)]">
+                      <p className="mt-1 text-[14px] font-semibold text-[var(--warn-ink)]">
                         通勤の金額が出ていません。「申請ログ」で取り消し、出し直してもらうと、この一覧から消えます。
                       </p>
                     )}
@@ -194,7 +194,7 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
                       <strong className="text-[15px] text-[var(--ink)]">{item.name}</strong>
                       <Chip variant="ok">確認済み</Chip>
                       <span>
-                        {STATUS_META[item.type]?.label}　{item.detail}　／　{formatAt(item.confirmedAt)}
+                        {STATUS_META[item.type]?.label}　{item.detail}　／　確認：{formatAt(item.confirmedAt)}
                       </span>
                     </div>
                     <GhostButton

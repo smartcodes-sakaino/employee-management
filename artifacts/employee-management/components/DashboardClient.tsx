@@ -200,13 +200,13 @@ export function DashboardClient({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-[14.5px]">
+          <table className="w-full border-collapse text-[14px]">
             <thead>
               <tr>
                 {COLUMNS.map((col) => (
                   <th
                     key={col.key}
-                    className="border-b border-[var(--line)] px-2.5 pb-2.5 text-left text-[12.5px] font-bold uppercase tracking-[0.03em] text-[var(--ink-faint)]"
+                    className="border-b border-[var(--line)] px-1 pb-2.5 text-left align-bottom text-[12.5px] font-bold uppercase text-[var(--ink-faint)]"
                   >
                     <span className="flex items-center gap-1 whitespace-nowrap">
                       {col.label}
@@ -217,6 +217,9 @@ export function DashboardClient({
                         />
                       )}
                     </span>
+                    {col.key === "outingTotal" && (
+                      <span className="block whitespace-nowrap text-[11.5px] font-normal">外出＋熱中症</span>
+                    )}
                   </th>
                 ))}
               </tr>
@@ -226,31 +229,31 @@ export function DashboardClient({
                 const meta = STATUS_META[r.status];
                 return (
                   <tr key={r.no} className="border-b border-[var(--line)] last:border-none">
-                    <td className="px-2.5 py-2.5">{r.no}</td>
-                    <td className="px-2.5 py-2.5">
+                    <td className="px-1 py-2.5">{r.no}</td>
+                    <td className="whitespace-nowrap px-1 py-2.5">
                       {r.name}
                       {r.retired && <span className="ml-1.5 text-[12px] text-[var(--ink-faint)]">（退職扱い）</span>}
                     </td>
-                    <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
-                    <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
-                    <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.heat)}</td>
-                    <td className="px-2.5 py-2.5 text-right font-bold tabular-nums">{fmt(r.outingTotal)}</td>
+                    <td className="px-1 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
+                    <td className="px-1 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
+                    <td className="px-1 py-2.5 text-right tabular-nums">{fmt(r.heat)}</td>
+                    <td className="px-1 py-2.5 text-right font-bold tabular-nums">{fmt(r.outingTotal)}</td>
                     <td
-                      className={`px-2.5 py-2.5 text-right tabular-nums ${
+                      className={`px-1 py-2.5 text-right tabular-nums ${
                         r.adjust !== null && r.adjust < 0 ? "text-[var(--danger-ink)]" : ""
                       }`}
                     >
                       {fmt(r.adjust)}
                     </td>
-                    <td className="px-2.5 py-2.5">
+                    <td className="px-1 py-2.5">
                       <Chip variant={meta.variant}>{meta.label}</Chip>
                     </td>
-                    <td className="px-2.5 py-2.5">
+                    <td className="px-1 py-2.5">
                       <div className="flex items-center gap-1.5">
                         <Chip variant={r.specialNote ? "info" : "neutral"}>
                           {r.specialNote ? "特記あり" : "なし"}
                         </Chip>
-                        <GhostButton type="button" className="!px-2.5 !py-1 text-[13px]" onClick={() => openNoteModal(r)}>
+                        <GhostButton type="button" className="!px-2 !py-1 text-[13px]" onClick={() => openNoteModal(r)}>
                           編集
                         </GhostButton>
                       </div>
