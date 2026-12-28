@@ -13,6 +13,7 @@ const STATUS_META: Record<EmployeeStatus, { label: string; variant: "ok" | "info
   duplicate: { label: "日付重複", variant: "warn" },
   heatMismatch: { label: "熱中症 不整合", variant: "danger" },
   pending: { label: "未提出", variant: "neutral" },
+  confirmed: { label: "確認済み", variant: "ok" },
 };
 
 function fmt(v: number | null): string {
@@ -28,6 +29,7 @@ const COLUMNS: { key: keyof EmployeeAggregation; label: string; copy: boolean }[
   { key: "commute", label: "通勤交通費", copy: true },
   { key: "trip", label: "外出交通費", copy: true },
   { key: "heat", label: "熱中症アラート", copy: true },
+  { key: "outingTotal", label: "外出交通費合計", copy: true },
   { key: "adjust", label: "特殊申請", copy: true },
   { key: "status", label: "状態", copy: false },
   { key: "specialNote", label: "特記事項", copy: true },
@@ -87,13 +89,14 @@ export function DashboardClient({
   }
 
   function buildExportTSV(): string {
-    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "特殊申請", "特記事項"];
+    const header = ["社員番号", "氏名", "通勤交通費", "外出交通費", "熱中症アラート", "外出交通費合計", "特殊申請", "特記事項"];
     const body = rows.map((r) => [
       r.no,
       r.name,
       rawValue(r, "commute"),
       rawValue(r, "trip"),
       rawValue(r, "heat"),
+      rawValue(r, "outingTotal"),
       rawValue(r, "adjust"),
       r.specialNote,
     ]);
@@ -121,7 +124,7 @@ export function DashboardClient({
       const res = await fetch(`/api/admin/special-notes/${encodeURIComponent(noteTarget.no)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: noteDraft }),
+        body: JSON.stringify({ content: noteDraft, month }),
       });
       if (!res.ok) {
         showToast("特記事項の保存に失敗しました");
@@ -167,7 +170,7 @@ export function DashboardClient({
           社員{total}名中 {submitted}名 提出済み({total - submitted}名 未提出)
         </p>
         <p className="mb-4 text-[14px] text-[var(--ink-muted)]">
-          白=正常、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員番号順です。
+          緑=正常・確認済み、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員番号順です。「外出交通費合計」は、外出と熱中症アラートの合計です。
         </p>
 
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -231,6 +234,7 @@ export function DashboardClient({
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.commute)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.trip)}</td>
                     <td className="px-2.5 py-2.5 text-right tabular-nums">{fmt(r.heat)}</td>
+                    <td className="px-2.5 py-2.5 text-right font-bold tabular-nums">{fmt(r.outingTotal)}</td>
                     <td
                       className={`px-2.5 py-2.5 text-right tabular-nums ${
                         r.adjust !== null && r.adjust < 0 ? "text-[var(--danger-ink)]" : ""
@@ -263,7 +267,7 @@ export function DashboardClient({
         open={Boolean(noteTarget)}
         onClose={() => setNoteTarget(null)}
         title="特記事項の編集"
-        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})` : undefined}
+        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})・${monthLabel(month)}の分だけに残ります` : undefined}
       >
         <Textarea
           className="mb-4 min-h-[110px]"
@@ -271,6 +275,20 @@ export function DashboardClient({
           onChange={(e) => setNoteDraft(e.target.value)}
           placeholder="例：規定の上限を超過しても特例で承認済み"
         />
+        {noteTarget?.previousNote && (
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[var(--surface-2)] px-4 py-3">
+            <p className="min-w-0 flex-1 whitespace-pre-wrap text-[14px] text-[var(--ink-muted)]">
+              前の月：{noteTarget.previousNote}
+            </p>
+            <GhostButton
+              type="button"
+              className="!px-3 !py-1.5 text-[13px]"
+              onClick={() => setNoteDraft(noteTarget.previousNote)}
+            >
+              前の月から写す
+            </GhostButton>
+          </div>
+        )}
         <div className="flex justify-end gap-2.5">
           <GhostButton type="button" onClick={() => setNoteTarget(null)}>
             キャンセル

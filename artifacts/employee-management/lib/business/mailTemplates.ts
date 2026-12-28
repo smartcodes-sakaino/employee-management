@@ -1,9 +1,9 @@
-import type { EmployeeStatus } from "@/lib/business/aggregation";
+import type { IssueType } from "@/lib/business/confirmations";
 
 export type MailTemplate = { subject: string; body: string };
 
-export function buildTemplate(status: EmployeeStatus, name: string): MailTemplate | null {
-  switch (status) {
+export function buildTemplate(type: IssueType, name: string): MailTemplate | null {
+  switch (type) {
     case "holiday":
       return {
         subject: "【要確認】休日出勤の交通費申請について",

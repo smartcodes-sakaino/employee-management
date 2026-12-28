@@ -3,6 +3,8 @@ import { fetchJapanesePublicHolidays, isHolidayDate } from "@/lib/business/holid
 import { getCancelledIds } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
 import { commuteFareTotal } from "@/lib/business/fare";
+import { CONFIRMABLE_ISSUES, listConfirmations, type IssueType } from "@/lib/business/confirmations";
+import { loadSpecialNotes, previousMonth } from "@/lib/business/specialNotes";
 
 type EmployeeRow = {
   社員番号: string;
@@ -44,9 +46,21 @@ type HeatAppRow = {
 };
 type HeatDateRow = { 申請ID: string; 日: string };
 type CompanyHolidayRow = { 日付: string };
-type AggregationRow = { 社員番号: string; 対象月: string; 特記事項: string };
 
-export type EmployeeStatus = "ok" | "pass" | "holiday" | "duplicate" | "heatMismatch" | "pending";
+/** confirmed は「要確認があったが、管理部が全部に確認済みの印を付けた」状態 */
+export type EmployeeStatus = "ok" | "pass" | "holiday" | "duplicate" | "heatMismatch" | "pending" | "confirmed";
+
+export type EmployeeIssue = {
+  type: IssueType;
+  /** どの日が要確認か（例：「通勤：6日／外出：13日」）。確認済みの印は、これが同じ間だけ有効 */
+  detail: string;
+  confirmed: boolean;
+  confirmedAt: string;
+};
+
+function dayList(days: number[]): string {
+  return [...new Set(days)].sort((a, b) => a - b).map((d) => `${d}日`).join("・");
+}
 
 export type EmployeeAggregation = {
   no: string;
@@ -57,10 +71,17 @@ export type EmployeeAggregation = {
   commute: number | null;
   trip: number | null;
   heat: number | null;
+  /** 外出交通費と熱中症アラートの合計（以前のシートの「外出交通費合計」と同じ。特殊申請は含まない） */
+  outingTotal: number | null;
   /** 管理部特殊申請の合計。マイナスもある */
   adjust: number | null;
   status: EmployeeStatus;
+  /** 要確認の一覧（確認済みのものも含む） */
+  issues: EmployeeIssue[];
+  /** その月の特記事項 */
   specialNote: string;
+  /** 前の月の特記事項（写すときに使う） */
+  previousNote: string;
 };
 
 /**
@@ -76,7 +97,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     allHeatApps,
     heatDates,
     holidayRows,
-    aggRows,
+    notes,
+    confirmations,
     publicHolidays,
     cancelledIds,
     allAdjustments,
@@ -88,7 +110,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     getRows<HeatAppRow>("熱中症アラート申請"),
     getRows<HeatDateRow>("熱中症アラート申請_利用日"),
     getRows<CompanyHolidayRow>("会社指定休日"),
-    getRows<AggregationRow>("集計結果"),
+    loadSpecialNotes([month, previousMonth(month)]),
+    listConfirmations(month),
     fetchJapanesePublicHolidays(),
     getCancelledIds(),
     listAdjustments(),
@@ -121,7 +144,9 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
       );
 
       let commuteAmount: number | null = null;
-      let commuteStatus: "ok" | "pass" | "holiday" | "duplicate" | null = null;
+      let commuteStatus: "ok" | "pass" | "duplicate" | null = null;
+      let commuteHolidays: number[] = [];
+      const found: { type: IssueType; detail: string }[] = [];
 
       if (commuteApp) {
         if (commuteApp.定期券利用 === "TRUE") {
@@ -131,16 +156,15 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
           const myDates = commuteDates.filter((d) => d.申請ID === commuteApp.申請ID);
           const oneWayDays = myDates.filter((d) => d.種別 === "one").map((d) => Number(d.日));
           const roundDays = myDates.filter((d) => d.種別 === "round").map((d) => Number(d.日));
-          const duplicate = oneWayDays.some((d) => roundDays.includes(d));
-          if (duplicate) {
+          const duplicateDays = oneWayDays.filter((d) => roundDays.includes(d));
+          if (duplicateDays.length > 0) {
             commuteAmount = null;
             commuteStatus = "duplicate";
+            found.push({ type: "duplicate", detail: `通勤：${dayList(duplicateDays)}` });
           } else {
             commuteAmount = commuteFareTotal(commuteApp, myDates);
-            const hasHoliday = [...oneWayDays, ...roundDays].some((d) =>
-              isHolidayDate(year, m, d, nonWorkingDates)
-            );
-            commuteStatus = hasHoliday ? "holiday" : "ok";
+            commuteHolidays = [...oneWayDays, ...roundDays].filter((d) => isHolidayDate(year, m, d, nonWorkingDates));
+            commuteStatus = "ok";
           }
         }
       }
@@ -149,17 +173,22 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         (e) => e.社員番号 === emp.社員番号 && e.対象月 === month && e.熱中症アラート振替 !== "TRUE"
       );
       let tripAmount: number | null = null;
-      let tripStatus: "ok" | "holiday" | null = null;
+      let tripHolidays: number[] = [];
       if (myTripEntries.length > 0) {
         tripAmount = myTripEntries.reduce((sum, e) => {
           const fee = Number(e.利用料金) || 0;
           return sum + (e["片道/往復"] === "round" ? fee * 2 : fee);
         }, 0);
-        const hasHoliday = myTripEntries.some((e) => {
-          const day = Number(e.日付?.split("-")[2]);
-          return day && isHolidayDate(year, m, day, nonWorkingDates);
-        });
-        tripStatus = hasHoliday ? "holiday" : "ok";
+        tripHolidays = myTripEntries
+          .map((e) => Number(e.日付?.split("-")[2]))
+          .filter((day) => day && isHolidayDate(year, m, day, nonWorkingDates));
+      }
+      if (commuteHolidays.length > 0 || tripHolidays.length > 0) {
+        const parts = [
+          commuteHolidays.length > 0 ? `通勤：${dayList(commuteHolidays)}` : "",
+          tripHolidays.length > 0 ? `外出：${dayList(tripHolidays)}` : "",
+        ];
+        found.push({ type: "holiday", detail: parts.filter(Boolean).join("／") });
       }
 
       // 同じ月に2回送られたときは、あとの申請だけを使う（getRows は登録した順に返す）
@@ -168,7 +197,6 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         (e) => e.社員番号 === emp.社員番号 && e.対象月 === month && e.熱中症アラート振替 === "TRUE"
       );
       let heatAmount: number | null = null;
-      let heatStatus: "ok" | "heatMismatch" | null = null;
       if (heatApp || transferredTrips.length > 0) {
         heatAmount = 0;
         let heatUsedDays: number[] = [];
@@ -186,14 +214,24 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
           commuteApp ? commuteDates.filter((d) => d.申請ID === commuteApp.申請ID).map((d) => Number(d.日)) : []
         );
         // 定期券の人は出勤日を入力しないので、突き合わせの対象にしない
-        const mismatch = commuteStatus !== "pass" && heatUsedDays.some((d) => !workedDays.has(d));
-        heatStatus = mismatch ? "heatMismatch" : "ok";
+        const mismatchDays = commuteStatus === "pass" ? [] : heatUsedDays.filter((d) => !workedDays.has(d));
+        if (mismatchDays.length > 0) found.push({ type: "heatMismatch", detail: `熱中症：${dayList(mismatchDays)}` });
       }
 
+      // found は「日付重複 → 休日出勤 → 熱中症の不整合」の順に入っている。確認済みを除いた先頭を状態として出す
+      const issues: EmployeeIssue[] = found.map((issue) => {
+        const mark = CONFIRMABLE_ISSUES.includes(issue.type)
+          ? confirmations.find(
+              (c) => c.employeeNo === emp.社員番号 && c.type === issue.type && c.detail === issue.detail
+            )
+          : undefined;
+        return { ...issue, confirmed: Boolean(mark), confirmedAt: mark?.at ?? "" };
+      });
+      const openIssue = issues.find((i) => !i.confirmed);
+
       let status: EmployeeStatus;
-      if (commuteStatus === "duplicate") status = "duplicate";
-      else if (commuteStatus === "holiday" || tripStatus === "holiday") status = "holiday";
-      else if (heatStatus === "heatMismatch") status = "heatMismatch";
+      if (openIssue) status = openIssue.type;
+      else if (issues.length > 0) status = "confirmed";
       else if (commuteStatus === "pass") status = "pass";
       else if (!commuteApp && myTripEntries.length === 0 && !heatApp && transferredTrips.length === 0)
         status = "pending";
@@ -201,8 +239,6 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
 
       const myAdjustments = adjustments.filter((a) => a.employeeNo === emp.社員番号);
       const adjustAmount = myAdjustments.length > 0 ? myAdjustments.reduce((sum, a) => sum + a.amount, 0) : null;
-
-      const specialNoteRow = aggRows.find((r) => r.社員番号 === emp.社員番号);
 
       return {
         no: emp.社員番号,
@@ -212,9 +248,12 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         commute: commuteAmount,
         trip: tripAmount,
         heat: heatAmount,
+        outingTotal: tripAmount === null && heatAmount === null ? null : (tripAmount ?? 0) + (heatAmount ?? 0),
         adjust: adjustAmount,
         status,
-        specialNote: specialNoteRow?.特記事項 ?? "",
+        issues,
+        specialNote: notes.get(month)?.get(emp.社員番号) ?? "",
+        previousNote: notes.get(previousMonth(month))?.get(emp.社員番号) ?? "",
       };
     })
     // 社員コードは使わなくなったので社員番号順（番号は入社年順なので、以前の社員コード順とほぼ同じ）

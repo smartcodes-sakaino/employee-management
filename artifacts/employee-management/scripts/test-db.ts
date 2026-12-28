@@ -26,6 +26,9 @@ import { addEmployee, applyImport, listEmployees, setEmployeeActive } from "../l
 import { addTargetDay, getTargetDays, removeTargetDay } from "../lib/business/heatTargetDates";
 import { loadHistory } from "../lib/business/history";
 import { commuteFareTotal } from "../lib/business/fare";
+import { confirmIssue, unconfirmIssue } from "../lib/business/confirmations";
+import { getMailQueue } from "../lib/business/mailQueue";
+import { saveSpecialNote } from "../lib/business/specialNotes";
 
 let passed = 0;
 const failures: string[] = [];
@@ -227,6 +230,58 @@ async function main() {
   const h2 = await heatOf("heat2");
   check("定期券の人は不整合にならず、金額は入る", h2?.status === "pass" && h2.heat === 500 && h2.commute === 10000, JSON.stringify(h2));
   check("定期券でない人の、出勤日にない利用日は不整合", (await heatOf("heat3"))?.status === "heatMismatch");
+
+  console.log("確認済みの印");
+  const h3 = await heatOf("heat3");
+  check("どの日が要確認か分かる", h3?.issues[0]?.detail === "熱中症：5日", JSON.stringify(h3?.issues));
+  const mark = { employeeNo: "heat3", month: HEAT_MONTH, type: "heatMismatch", by: "test" };
+  await confirmIssue({ ...mark, detail: "熱中症：5日" });
+  await confirmIssue({ ...mark, detail: "熱中症：5日" });
+  check("印は1つだけ残る", (await getRows("確認済み記録")).length === 1);
+  check("印を付けると確認済みになり、金額は変わらない",
+    (await heatOf("heat3"))?.status === "confirmed" && (await heatOf("heat3"))?.heat === h3?.heat);
+  check("印はほかの人に効かない", (await heatOf("heat1"))?.status === "ok");
+  const queued = (await getMailQueue(HEAT_MONTH)).filter((q) => q.no === "heat3");
+  check("エラーメールの一覧で確認済みに分かれる", queued.length === 1 && queued[0].confirmed);
+  await sendHeat("heat-3b", "heat3", 100, [3, 6]);
+  check("申請が変わって別の日が要確認になると、もう一度出る", (await heatOf("heat3"))?.status === "heatMismatch");
+  await confirmIssue({ ...mark, detail: "熱中症：6日" });
+  check("新しい内容で印を付け直せる", (await heatOf("heat3"))?.status === "confirmed");
+  await unconfirmIssue("heat3", HEAT_MONTH, "heatMismatch");
+  check("印を外すと要確認に戻る", (await heatOf("heat3"))?.status === "heatMismatch");
+
+  // 休日（8/2は日曜）の外出を足す：1人に要確認が2種類
+  await appendRow("外出交通費申請明細", {
+    明細ID: "trip-h3", 社員番号: "heat3", 対象月: HEAT_MONTH, 日付: "2026-08-02",
+    "片道/往復": "round", 利用料金: 150, 熱中症アラート振替: false, イレギュラー区分: false,
+  });
+  const both = await heatOf("heat3");
+  check("要確認が2種類なら両方出る", both?.issues.map((i) => i.type).join(",") === "holiday,heatMismatch" && both.status === "holiday");
+  await confirmIssue({ ...mark, type: "holiday", detail: "外出：2日" });
+  check("片方を確認済みにすると、もう片方が残る", (await heatOf("heat3"))?.status === "heatMismatch");
+  check("外出交通費合計は外出＋熱中症", (await heatOf("heat3"))?.outingTotal === 300 + 200, JSON.stringify(await heatOf("heat3")));
+  check("外出も熱中症もなければ合計は空", (await getDashboardData(HEAT_MONTH)).find((d) => d.no === "test0003")?.outingTotal === null);
+
+  await appendRow("通勤交通費申請", {
+    申請ID: "dup-1", 社員番号: "test0003", 対象月: HEAT_MONTH, 定期券利用: false, 片道単価: 200, イレギュラー区分: false,
+  });
+  await appendRows("通勤交通費申請_出勤日", [
+    { 申請ID: "dup-1", 日: 4, 種別: "one" },
+    { 申請ID: "dup-1", 日: 4, 種別: "round" },
+  ]);
+  await confirmIssue({ employeeNo: "test0003", month: HEAT_MONTH, type: "duplicate", detail: "通勤：4日", by: "test" });
+  check("日付重複は確認済みにならない", (await heatOf("test0003"))?.status === "duplicate");
+
+  console.log("特記事項");
+  const noteOf = async (month: string) =>
+    (await getDashboardData(month)).find((d) => d.no === "0012")?.specialNote;
+  await appendRow("集計結果", { 社員番号: "0012", 対象月: "", 特記事項: "前の形", 更新日時: "2026-10-31T16:00:00.000Z" });
+  check("月のない前の特記事項は、書いた月（日本時間）の分になる", (await noteOf("2026-11")) === "前の形" && (await noteOf("2026-10")) === "");
+  await saveSpecialNote("0012", "2026-12", "12月の分");
+  check("書いた月だけに出る", (await noteOf("2026-12")) === "12月の分" && (await noteOf("2026-11")) === "前の形" && (await noteOf("2027-01")) === "");
+  check("次の月から前の月の内容が見える", (await getDashboardData("2027-01")).find((d) => d.no === "0012")?.previousNote === "12月の分");
+  await saveSpecialNote("0012", "2026-11", "直した");
+  check("前の形の行も直せる（行は増えない）", (await noteOf("2026-11")) === "直した" && (await getRows("集計結果")).length === 2);
 
   console.log("熱中症アラート対象日");
   await addTargetDay("東京", MONTH, 5, "test");

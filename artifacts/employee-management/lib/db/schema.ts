@@ -208,6 +208,19 @@ export const DB_SCHEMA: TableDef[] = [
     unique: [["target_id"]],
   },
   {
+    name: "確認済み記録",
+    table: "confirmations",
+    columns: cols([
+      ["社員番号", "employee_no"],
+      ["対象月", "month"],
+      ["エラー種別", "error_type"],
+      ["内容", "detail"],
+      ["確認した人", "confirmed_by"],
+      ["確認日時", "confirmed_at"],
+    ]),
+    unique: [["employee_no", "month", "error_type"]],
+  },
+  {
     name: "通知履歴",
     table: "notification_logs",
     columns: cols([

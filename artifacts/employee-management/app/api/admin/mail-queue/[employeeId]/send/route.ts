@@ -21,13 +21,14 @@ export async function POST(req: NextRequest, context: { params: Promise<{ employ
   }
 
   const { employeeId } = await context.params;
-  const { subject, body } = (await req.json()) as { subject: string; body: string };
+  const { subject, body, type } = (await req.json()) as { subject: string; body: string; type: string };
 
   const month = await getCurrentMonth();
   const rows = await getDashboardData(month);
   const target = rows.find((r) => r.no === employeeId);
-  if (!target) {
-    return NextResponse.json({ error: "対象者が見つかりません" }, { status: 404 });
+  const issue = target?.issues.find((i) => i.type === type);
+  if (!target || !issue) {
+    return NextResponse.json({ error: "この要確認は、もうありません。画面を開き直してください" }, { status: 409 });
   }
 
   const employees = await getRows<EmployeeRow>("社員マスタ");
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest, context: { params: Promise<{ employ
     ログID: randomUUID(),
     社員番号: employeeId,
     対象月: month,
-    エラー種別: target.status,
+    エラー種別: issue.type,
     件名: subject,
     本文: body,
     送信者: token.employeeNo,
