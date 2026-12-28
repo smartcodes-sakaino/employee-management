@@ -35,6 +35,10 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
   const [sending, setSending] = useState(false);
   const [showConfirmed, setShowConfirmed] = useState(false);
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [bulkOff, setBulkOff] = useState<Set<string>>(new Set());
+  const [bulkDone, setBulkDone] = useState<number | null>(null);
+  const [bulkErrors, setBulkErrors] = useState<string[]>([]);
   const [toast, setToast] = useState<string | null>(null);
 
   function showToast(text: string) {
@@ -48,31 +52,65 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
     setBody(item.body);
   }
 
-  async function handleSend() {
-    if (!target) return;
-    setSending(true);
+  async function sendOne(
+    item: MailQueueItem,
+    mailSubject: string,
+    mailBody: string
+  ): Promise<{ ok: true } | { ok: false; error: string; stop: boolean }> {
     try {
-      const res = await fetch(`/api/admin/mail-queue/${encodeURIComponent(target.no)}/send`, {
+      const res = await fetch(`/api/admin/mail-queue/${encodeURIComponent(item.no)}/send`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject, body, type: target.type }),
+        body: JSON.stringify({ subject: mailSubject, body: mailBody, type: item.type }),
       });
       if (!res.ok) {
         const data = (await res.json().catch(() => null)) as { error?: string } | null;
-        showToast(data?.error ?? "送信に失敗しました");
-        return;
+        return { ok: false, error: data?.error ?? "送信に失敗しました", stop: res.status === 403 };
       }
-      const now = new Date().toISOString();
-      setQueue((prev) =>
-        prev.map((q) => (keyOf(q) === keyOf(target) ? { ...q, sentAt: now, sentCount: q.sentCount + 1 } : q))
-      );
-      setTarget(null);
-      showToast("メールを送信しました");
     } catch {
-      showToast("送信に失敗しました");
-    } finally {
-      setSending(false);
+      return { ok: false, error: "送信に失敗しました", stop: false };
     }
+    const now = new Date().toISOString();
+    setQueue((prev) =>
+      prev.map((q) => (keyOf(q) === keyOf(item) ? { ...q, sentAt: now, sentCount: q.sentCount + 1 } : q))
+    );
+    return { ok: true };
+  }
+
+  function openBulk() {
+    setBulkOff(new Set());
+    setBulkErrors([]);
+    setBulkOpen(true);
+  }
+
+  async function handleSend() {
+    if (!target) return;
+    setSending(true);
+    const result = await sendOne(target, subject, body);
+    setSending(false);
+    if (result.ok) setTarget(null);
+    showToast(result.ok ? "メールを送信しました" : result.error);
+  }
+
+  /** 選んだ人に、定型文のまま1通ずつ順に送る。送れなかった人は名前を残し、ほかの人は続ける */
+  async function handleBulkSend() {
+    setSending(true);
+    setBulkErrors([]);
+    const errors: string[] = [];
+    let done = 0;
+    for (const item of bulkTargets) {
+      setBulkDone(done);
+      const result = await sendOne(item, item.subject, item.body);
+      if (result.ok) done++;
+      else errors.push(`${item.name}さん：${result.error}`);
+      // 権限切れは全員同じ結果になるので、そこで止める
+      if (!result.ok && result.stop) break;
+    }
+    setBulkDone(null);
+    setSending(false);
+    setBulkErrors(errors);
+    if (errors.length === 0) setBulkOpen(false);
+    showToast(errors.length === 0 ? `${done}件のメールを送信しました` : `${done}件を送信しました。送れなかった分があります`);
   }
 
   async function setConfirmed(item: MailQueueItem, confirmed: boolean) {
@@ -105,6 +143,8 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
 
   const openItems = queue.filter((q) => !q.confirmed);
   const confirmedItems = queue.filter((q) => q.confirmed);
+  const unsentItems = openItems.filter((q) => q.sentCount === 0);
+  const bulkTargets = unsentItems.filter((q) => !bulkOff.has(keyOf(q)));
 
   return (
     <>
@@ -116,8 +156,16 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
 
       <Card
         title="要確認の申請者"
-        hint="文面は送信前に編集できます。確かめ終わったら「確認済みにする」を押すと、この一覧から消えます。日付重複だけは、出し直しが必要です。"
+        hint="メールを送っても、この一覧に残ります。返信や対応が終わったら「確認済みにする」を押すと消えます。日付重複だけは、出し直してもらうと消えます。"
       >
+        {unsentItems.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-3">
+            <PrimaryButton type="button" onClick={openBulk}>
+              まだ送っていない{unsentItems.length}件にまとめて送る
+            </PrimaryButton>
+            <span className="text-[14px] text-[var(--ink-muted)]">送る前に、相手と文面を確かめられます。</span>
+          </div>
+        )}
         {openItems.length === 0 ? (
           <p className="text-[14.5px] text-[var(--ink-muted)]">現在、要確認の申請者はいません。</p>
         ) : (
@@ -148,15 +196,9 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
                     )}
                   </div>
                   <div className="flex flex-wrap gap-2.5">
-                    {sent ? (
-                      <GhostButton type="button" onClick={() => openModal(item)}>
-                        再送信
-                      </GhostButton>
-                    ) : (
-                      <PrimaryButton type="button" onClick={() => openModal(item)}>
-                        メール送信
-                      </PrimaryButton>
-                    )}
+                    <GhostButton type="button" onClick={() => openModal(item)}>
+                      {sent ? "再送信" : "個別に送る"}
+                    </GhostButton>
                     {item.confirmable && (
                       <GhostButton
                         type="button"
@@ -232,6 +274,60 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
           </GhostButton>
           <PrimaryButton type="button" onClick={handleSend} disabled={sending}>
             {sending ? "送信中…" : "送信する"}
+          </PrimaryButton>
+        </div>
+      </Modal>
+
+      <Modal
+        open={bulkOpen}
+        onClose={() => !sending && setBulkOpen(false)}
+        title="まとめて送信"
+        hint="1人ずつ別のメールで届きます。文面を変えたい人はチェックを外し、「個別に送る」から送ってください。"
+        maxWidthClass="max-w-[660px]"
+      >
+        <ul className="mb-4 flex max-h-[380px] flex-col gap-2 overflow-y-auto">
+          {unsentItems.map((item) => (
+            <li key={keyOf(item)} className="rounded-[10px] border border-[var(--line)] px-4 py-3">
+              <label className="flex flex-wrap items-center gap-2.5 text-[14.5px]">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4"
+                  checked={!bulkOff.has(keyOf(item))}
+                  disabled={sending}
+                  onChange={(e) => {
+                    const next = new Set(bulkOff);
+                    if (e.target.checked) next.delete(keyOf(item));
+                    else next.add(keyOf(item));
+                    setBulkOff(next);
+                  }}
+                />
+                <strong className="text-[var(--ink)]">{item.name}</strong>
+                <span className="text-[var(--ink-muted)]">
+                  {STATUS_META[item.type]?.label}　{item.detail}
+                </span>
+              </label>
+              <details className="mt-1.5 text-[13.5px] text-[var(--ink-muted)]">
+                <summary className="cursor-pointer">文面を見る</summary>
+                <p className="mt-1.5 font-semibold">{item.subject}</p>
+                <p className="whitespace-pre-wrap">{item.body}</p>
+              </details>
+            </li>
+          ))}
+        </ul>
+        {bulkErrors.length > 0 && (
+          <div className="mb-4 rounded-[10px] bg-[var(--danger-bg)] px-4 py-3 text-[14px] text-[var(--danger-ink)]">
+            <p className="font-semibold">送れなかった分</p>
+            {bulkErrors.map((e) => (
+              <p key={e}>{e}</p>
+            ))}
+          </div>
+        )}
+        <div className="flex justify-end gap-2.5">
+          <GhostButton type="button" onClick={() => setBulkOpen(false)} disabled={sending}>
+            キャンセル
+          </GhostButton>
+          <PrimaryButton type="button" onClick={handleBulkSend} disabled={sending || bulkTargets.length === 0}>
+            {bulkDone !== null ? `送信中…（${bulkDone}件 送信済み）` : `${bulkTargets.length}件を送信する`}
           </PrimaryButton>
         </div>
       </Modal>

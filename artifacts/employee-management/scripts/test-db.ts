@@ -278,10 +278,15 @@ async function main() {
   await appendRow("集計結果", { 社員番号: "0012", 対象月: "", 特記事項: "前の形", 更新日時: "2026-10-31T16:00:00.000Z" });
   check("月のない前の特記事項は、書いた月（日本時間）の分になる", (await noteOf("2026-11")) === "前の形" && (await noteOf("2026-10")) === "");
   await saveSpecialNote("0012", "2026-12", "12月の分");
-  check("書いた月だけに出る", (await noteOf("2026-12")) === "12月の分" && (await noteOf("2026-11")) === "前の形" && (await noteOf("2027-01")) === "");
-  check("次の月から前の月の内容が見える", (await getDashboardData("2027-01")).find((d) => d.no === "0012")?.previousNote === "12月の分");
+  check("書いた月から先に出て、前の月は変わらない",
+    (await noteOf("2026-12")) === "12月の分" && (await noteOf("2027-03")) === "12月の分" && (await noteOf("2026-11")) === "前の形");
+  await saveSpecialNote("0012", "2027-02", "");
+  check("消すと、その月から先だけ出なくなる",
+    (await noteOf("2027-02")) === "" && (await noteOf("2027-03")) === "" && (await noteOf("2027-01")) === "12月の分");
+  check("いつ書いたか分かる", (await getDashboardData("2027-01")).find((d) => d.no === "0012")?.specialNoteSince === "2026-12");
   await saveSpecialNote("0012", "2026-11", "直した");
-  check("前の形の行も直せる（行は増えない）", (await noteOf("2026-11")) === "直した" && (await getRows("集計結果")).length === 2);
+  check("前の形の行も直せる（行は増えず、先の月の内容はそのまま）",
+    (await noteOf("2026-11")) === "直した" && (await noteOf("2026-12")) === "12月の分" && (await getRows("集計結果")).length === 3);
 
   console.log("熱中症アラート対象日");
   await addTargetDay("東京", MONTH, 5, "test");

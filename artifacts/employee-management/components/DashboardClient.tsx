@@ -117,21 +117,21 @@ export function DashboardClient({
     setNoteDraft(row.specialNote);
   }
 
-  async function saveNote() {
+  async function saveNote(content: string) {
     if (!noteTarget) return;
     setSavingNote(true);
     try {
       const res = await fetch(`/api/admin/special-notes/${encodeURIComponent(noteTarget.no)}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: noteDraft, month }),
+        body: JSON.stringify({ content, month }),
       });
       if (!res.ok) {
         showToast("特記事項の保存に失敗しました");
         return;
       }
-      setRows(rows.map((r) => (r.no === noteTarget.no ? { ...r, specialNote: noteDraft } : r)));
-      showToast("特記事項を保存しました");
+      setRows(rows.map((r) => (r.no === noteTarget.no ? { ...r, specialNote: content, specialNoteSince: month } : r)));
+      showToast(content ? "特記事項を保存しました" : `${monthLabel(month)}から先の特記事項を消しました`);
       setNoteTarget(null);
     } finally {
       setSavingNote(false);
@@ -270,7 +270,7 @@ export function DashboardClient({
         open={Boolean(noteTarget)}
         onClose={() => setNoteTarget(null)}
         title="特記事項の編集"
-        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})・${monthLabel(month)}の分だけに残ります` : undefined}
+        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})・${monthLabel(month)}から先の月にずっと出ます。前の月の内容は変わりません` : undefined}
       >
         <Textarea
           className="mb-4 min-h-[110px]"
@@ -278,25 +278,21 @@ export function DashboardClient({
           onChange={(e) => setNoteDraft(e.target.value)}
           placeholder="例：規定の上限を超過しても特例で承認済み"
         />
-        {noteTarget?.previousNote && (
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] bg-[var(--surface-2)] px-4 py-3">
-            <p className="min-w-0 flex-1 whitespace-pre-wrap text-[14px] text-[var(--ink-muted)]">
-              前の月：{noteTarget.previousNote}
-            </p>
-            <GhostButton
-              type="button"
-              className="!px-3 !py-1.5 text-[13px]"
-              onClick={() => setNoteDraft(noteTarget.previousNote)}
-            >
-              前の月から写す
-            </GhostButton>
-          </div>
+        {noteTarget?.specialNote && noteTarget.specialNoteSince !== month && (
+          <p className="mb-4 text-[14px] text-[var(--ink-muted)]">
+            {monthLabel(noteTarget.specialNoteSince)}に書いた内容が続いています。
+          </p>
         )}
         <div className="flex justify-end gap-2.5">
           <GhostButton type="button" onClick={() => setNoteTarget(null)}>
             キャンセル
           </GhostButton>
-          <PrimaryButton type="button" onClick={saveNote} disabled={savingNote}>
+          {noteTarget?.specialNote && (
+            <GhostButton type="button" onClick={() => saveNote("")} disabled={savingNote}>
+              この月から消す
+            </GhostButton>
+          )}
+          <PrimaryButton type="button" onClick={() => saveNote(noteDraft.trim())} disabled={savingNote}>
             {savingNote ? "保存中…" : "保存する"}
           </PrimaryButton>
         </div>

@@ -4,7 +4,7 @@ import { getCancelledIds } from "@/lib/business/cancellations";
 import { listAdjustments } from "@/lib/business/adjustments";
 import { commuteFareTotal } from "@/lib/business/fare";
 import { CONFIRMABLE_ISSUES, listConfirmations, type IssueType } from "@/lib/business/confirmations";
-import { loadSpecialNotes, previousMonth } from "@/lib/business/specialNotes";
+import { loadSpecialNotes } from "@/lib/business/specialNotes";
 
 type EmployeeRow = {
   社員番号: string;
@@ -78,10 +78,10 @@ export type EmployeeAggregation = {
   status: EmployeeStatus;
   /** 要確認の一覧（確認済みのものも含む） */
   issues: EmployeeIssue[];
-  /** その月の特記事項 */
+  /** その月に出す特記事項（その月か、前の月から続いているもの） */
   specialNote: string;
-  /** 前の月の特記事項（写すときに使う） */
-  previousNote: string;
+  /** 特記事項を書いた月。なければ空 */
+  specialNoteSince: string;
 };
 
 /**
@@ -110,7 +110,7 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
     getRows<HeatAppRow>("熱中症アラート申請"),
     getRows<HeatDateRow>("熱中症アラート申請_利用日"),
     getRows<CompanyHolidayRow>("会社指定休日"),
-    loadSpecialNotes([month, previousMonth(month)]),
+    loadSpecialNotes(month),
     listConfirmations(month),
     fetchJapanesePublicHolidays(),
     getCancelledIds(),
@@ -252,8 +252,8 @@ export async function getDashboardData(month: string): Promise<EmployeeAggregati
         adjust: adjustAmount,
         status,
         issues,
-        specialNote: notes.get(month)?.get(emp.社員番号) ?? "",
-        previousNote: notes.get(previousMonth(month))?.get(emp.社員番号) ?? "",
+        specialNote: notes.get(emp.社員番号)?.content ?? "",
+        specialNoteSince: notes.get(emp.社員番号)?.since ?? "",
       };
     })
     // 社員コードは使わなくなったので社員番号順（番号は入社年順なので、以前の社員コード順とほぼ同じ）
