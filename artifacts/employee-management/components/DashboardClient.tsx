@@ -149,7 +149,7 @@ export function DashboardClient({
       <Card>
         <form method="get" className="mb-4 flex flex-wrap items-center gap-2.5">
           <span className="text-[14px] font-semibold text-[var(--ink-muted)]">表示する月</span>
-          <Select name="month" defaultValue={month} className="!w-[160px]">
+          <Select name="month" defaultValue={month} className="!w-[260px]">
             {monthOptions.map((o) => (
               <option key={o.value} value={o.value}>
                 {o.label}
@@ -162,7 +162,7 @@ export function DashboardClient({
           </GhostButton>
           {month !== currentMonth && (
             <span className="text-[13px] text-[var(--warn-ink)]">
-              過去の月を表示中です（退職扱いの人も、この月に申請があれば表示されます）
+              受付中の月とは別の月を表示中です（退職扱いの人も、この月に申請があれば表示されます）
             </span>
           )}
         </form>
@@ -170,7 +170,7 @@ export function DashboardClient({
           社員{total}名中 {submitted}名 提出済み({total - submitted}名 未提出)
         </p>
         <p className="mb-4 text-[14px] text-[var(--ink-muted)]">
-          緑=正常・確認済み、青=定期券、赤=休日出勤 or 熱中症不整合、黄=片道/往復の日付重複。並び順は社員番号順です。「外出交通費合計」は、外出と熱中症アラートの合計です。
+          緑=正常・確認済み、青=定期券、赤=休日出勤または熱中症不整合、黄=片道と往復の日付重複。並び順は社員番号順です。「外出交通費合計」は、外出と熱中症アラートの合計です。
         </p>
 
         <div className="mb-4 flex flex-wrap items-center gap-2.5">
@@ -270,7 +270,7 @@ export function DashboardClient({
         open={Boolean(noteTarget)}
         onClose={() => setNoteTarget(null)}
         title="特記事項の編集"
-        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})・${monthLabel(month)}から先の月にずっと出ます。前の月の内容は変わりません` : undefined}
+        hint={noteTarget ? `${noteTarget.name}(${noteTarget.no})・${monthLabel(month)}から、消すまで出ます` : undefined}
       >
         <Textarea
           className="mb-4 min-h-[110px]"
@@ -278,6 +278,7 @@ export function DashboardClient({
           onChange={(e) => setNoteDraft(e.target.value)}
           placeholder="例：規定の上限を超過しても特例で承認済み"
         />
+        <p className="mb-2 text-[14px] text-[var(--ink-muted)]">書き直しても消しても、前の月の内容は変わりません。</p>
         {noteTarget?.specialNote && noteTarget.specialNoteSince !== month && (
           <p className="mb-4 text-[14px] text-[var(--ink-muted)]">
             {monthLabel(noteTarget.specialNoteSince)}に書いた内容が続いています。

@@ -151,12 +151,12 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
       <PageHeader
         eyebrow="NOTIFY"
         title="エラーメール送信"
-        subtitle={`${formatMonthLabel(month)}の要確認の申請者に、1人ずつ内容を確認して送信します。`}
+        subtitle={`${formatMonthLabel(month)}の要確認の申請者に、内容を確かめてメールを送ります。`}
       />
 
       <Card
         title="要確認の申請者"
-        hint="メールを送っても、この一覧に残ります。返信や対応が終わったら「確認済みにする」を押すと消えます。日付重複だけは、出し直してもらうと消えます。"
+        hint="メールを送っても、この一覧に残ります。返信や対応が終わったら「確認済みにする」を押すと消えます（あとで戻せます）。日付重複だけは、出し直してもらうと消えます。"
       >
         {unsentItems.length > 0 && (
           <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -191,7 +191,7 @@ export function MailClient({ month, initialQueue }: { month: string; initialQueu
                     </p>
                     {!item.confirmable && (
                       <p className="mt-1 text-[14px] font-semibold text-[var(--warn-ink)]">
-                        通勤の金額が出ていません。「申請ログ」で取り消し、出し直してもらうと、この一覧から消えます。
+                        通勤の金額が出ていません。管理部が「申請ログ」で取り消し、本人に出し直してもらうと、この一覧から消えます。
                       </p>
                     )}
                   </div>
